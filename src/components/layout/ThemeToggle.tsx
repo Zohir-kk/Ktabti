@@ -40,7 +40,7 @@ export function ThemeToggle() {
       type="button"
       onClick={() => toggleColorScheme()}
       title="Toggle light/dark theme"
-      className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 transition-colors hover:bg-slate-50 hover:text-slate-900 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-slate-100 cursor-pointer"
+      className="inline-flex min-h-10 min-w-10 items-center justify-center rounded-lg border border-slate-200 bg-white px-2.5 text-slate-600 transition-colors hover:bg-slate-50 hover:text-slate-900 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-slate-100 cursor-pointer"
     >
       <Moon className="h-4 w-4 dark:hidden" aria-hidden="true" />
       <span className="sr-only dark:hidden">Switch to dark theme</span>

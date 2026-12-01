@@ -75,7 +75,7 @@ export function RubricScorecard({
   ];
 
   return (
-    <Card>
+    <Card className="@container">
       <CardHeader className="pb-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <CardTitle className="flex items-center gap-2">
@@ -102,17 +102,17 @@ export function RubricScorecard({
       </CardHeader>
 
       <CardContent className="space-y-4">
-        <div className="flex items-baseline justify-between rounded-xl border border-slate-200 bg-slate-50/80 px-4 py-3 dark:border-slate-800 dark:bg-slate-800/60">
+        <div className="flex flex-wrap items-baseline justify-between gap-2 rounded-xl border border-slate-200 bg-slate-50/80 px-4 py-3.5 dark:border-slate-800 dark:bg-slate-800/60">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
-              Estimated Exam Score
+            <p className="text-xs font-semibold uppercase tracking-wide text-slate-600 dark:text-slate-400">
+              Your Estimated Score
             </p>
             <p className="text-xs text-slate-500 dark:text-slate-400">{cfg.label}</p>
           </div>
           <div className="flex items-center gap-2.5">
             {totalDelta !== null && totalDelta !== 0 && (
               <span
-                className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-bold ${
+                className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-bold ${
                   totalDelta > 0
                     ? "bg-[#10B981]/15 text-[#065F46] dark:bg-emerald-950/70 dark:text-emerald-300"
                     : "bg-rose-100 text-rose-800 dark:bg-rose-950/70 dark:text-rose-300"
@@ -123,7 +123,7 @@ export function RubricScorecard({
               </span>
             )}
             <div className="text-right">
-              <span className="text-2xl font-bold text-[#0F172A] dark:text-slate-100">
+              <span className="text-2xl sm:text-3xl font-bold text-[#0F172A] dark:text-slate-100">
                 {scores ? scores.total.toFixed(2) : "—"}
               </span>
               <span className="text-sm font-semibold text-slate-500 dark:text-slate-400">
@@ -135,25 +135,25 @@ export function RubricScorecard({
         </div>
 
         {draftEditedSinceEval && !isLoading && onReevaluate && (
-          <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-emerald-200 bg-emerald-50/80 px-3.5 py-2.5 text-xs dark:border-emerald-800/70 dark:bg-emerald-950/50">
+          <div className="flex flex-col gap-2.5 rounded-xl border border-emerald-200 bg-emerald-50/80 px-3.5 py-3 text-sm sm:flex-row sm:flex-wrap sm:items-center sm:justify-between dark:border-emerald-800/70 dark:bg-emerald-950/50">
             <p className="font-semibold text-[#0A382C] dark:text-emerald-300">
               {appliedFixesCount > 0
-                ? `${appliedFixesCount} ${appliedFixesCount === 1 ? "upgrade" : "upgrades"} applied — re-evaluate to update your mark.`
-                : "Draft edited — re-evaluate to update your mark."}
+                ? `${appliedFixesCount} ${appliedFixesCount === 1 ? "upgrade" : "upgrades"} applied — update your score!`
+                : "You edited your draft — tap to update your score."}
             </p>
-            <Button size="sm" onClick={onReevaluate}>
+            <Button size="sm" className="w-full sm:w-auto" onClick={onReevaluate}>
               <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Update Mark</span>
+              <span>Update Score</span>
             </Button>
           </div>
         )}
 
-        <div className="grid gap-3 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-3.5 @sm:grid-cols-2">
           {criteria.map((c) => {
             const progressId = `rubric-${c.id}`;
             return (
-              <div key={c.id} className="space-y-1">
-                <div className="flex items-center justify-between text-xs">
+              <div key={c.id} className="space-y-1.5">
+                <div className="flex items-center justify-between text-xs sm:text-xs">
                   <label
                     htmlFor={progressId}
                     className="font-semibold text-slate-700 dark:text-slate-300"
@@ -178,45 +178,45 @@ export function RubricScorecard({
         {(overallFeedback?.strength ||
           overallFeedback?.primaryFocus ||
           overallFeedback?.darjaCoachNote) && (
-          <div className="space-y-2.5 border-t border-slate-100 pt-3 dark:border-slate-800">
+          <div className="space-y-2.5 border-t border-slate-100 pt-3.5 dark:border-slate-800">
             {overallFeedback.strength && (
-              <div className="flex items-start gap-2 rounded-lg bg-emerald-50/70 p-2.5 text-xs text-emerald-950 dark:border dark:border-emerald-900/60 dark:bg-emerald-950/40 dark:text-emerald-100">
+              <div className="flex items-start gap-2.5 rounded-xl bg-emerald-50/70 p-3 text-sm leading-relaxed text-emerald-950 dark:border dark:border-emerald-900/60 dark:bg-emerald-950/40 dark:text-emerald-100">
                 <ThumbsUp
-                  className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-700 dark:text-emerald-400"
+                  className="mt-1 h-4 w-4 shrink-0 text-emerald-700 dark:text-emerald-400"
                   aria-hidden="true"
                 />
                 <p>
-                  <span className="font-bold">Strength: </span>
+                  <span className="font-bold">What works well: </span>
                   {overallFeedback.strength}
                 </p>
               </div>
             )}
 
             {overallFeedback.primaryFocus && (
-              <div className="flex items-start gap-2 rounded-lg bg-amber-50/80 p-2.5 text-xs text-amber-950 dark:border dark:border-amber-900/60 dark:bg-amber-950/40 dark:text-amber-100">
+              <div className="flex items-start gap-2.5 rounded-xl bg-amber-50/80 p-3 text-sm leading-relaxed text-amber-950 dark:border dark:border-amber-900/60 dark:bg-amber-950/40 dark:text-amber-100">
                 <Target
-                  className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-700 dark:text-amber-400"
+                  className="mt-1 h-4 w-4 shrink-0 text-amber-700 dark:text-amber-400"
                   aria-hidden="true"
                 />
                 <p>
-                  <span className="font-bold">Next Focus: </span>
+                  <span className="font-bold">Main thing to improve: </span>
                   {overallFeedback.primaryFocus}
                 </p>
               </div>
             )}
 
             {showDarja && overallFeedback.darjaCoachNote && (
-              <div className="rounded-lg border border-emerald-200 bg-[#0A382C]/[0.04] p-3 dark:border-emerald-800/70 dark:bg-emerald-950/35">
+              <div className="rounded-xl border border-emerald-200 bg-[#0A382C]/[0.04] p-3.5 dark:border-emerald-800/70 dark:bg-emerald-950/35">
                 <p
                   dir="rtl"
                   lang="ar"
-                  className="mb-1 text-[11px] font-bold text-[#0A382C] dark:text-emerald-400"
+                  className="mb-1 text-xs font-bold text-[#0A382C] dark:text-emerald-400"
                 >
                   نصيحة الأستاذ (بالدارجة):
                 </p>
                 <DarjaText
                   text={overallFeedback.darjaCoachNote}
-                  className="text-sm leading-relaxed text-[#0F172A] dark:text-slate-100"
+                  className="text-[15px] leading-7 text-[#0F172A] dark:text-slate-100"
                 />
               </div>
             )}

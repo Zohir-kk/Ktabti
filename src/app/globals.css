@@ -19,6 +19,11 @@
 
 :root {
   color-scheme: light dark;
+  --target-size: 24px;
+
+  @media (pointer: coarse) {
+    --target-size: 44px;
+  }
 
   --surface-canvas-light: #eef2f6;
   --surface-canvas-dark: #0b1117;
@@ -72,12 +77,38 @@
 }
 
 @layer base {
+  html {
+    scroll-padding-bottom: calc(4rem + env(safe-area-inset-bottom, 0px));
+  }
+
   html,
   body {
     background-color: var(--surface-canvas);
     color: var(--text-primary);
     font-family: var(--font-cairo), ui-sans-serif, system-ui, sans-serif;
+    line-height: 1.5;
+    text-align: start;
+    overflow-wrap: break-word;
     -webkit-font-smoothing: antialiased;
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  p,
+  li {
+    text-wrap: pretty;
+  }
+
+  :where(a, code) {
+    overflow-wrap: anywhere;
+  }
+
+  :where(button:not([data-inline-phrase]), select, textarea, input:not([type="checkbox"], [type="radio"]), [role="button"], nav a) {
+    min-block-size: var(--target-size);
   }
 
   :focus-visible {

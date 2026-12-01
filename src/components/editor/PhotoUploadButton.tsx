@@ -50,7 +50,7 @@ export function PhotoUploadButton({
         ) : (
           <>
             <Camera className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>Upload Photo</span>
+            <span>Scan Photo</span>
           </>
         )}
       </Button>

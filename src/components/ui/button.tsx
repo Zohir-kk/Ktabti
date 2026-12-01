@@ -19,10 +19,10 @@ const buttonVariants = cva(
           "bg-emerald-600 text-white hover:bg-emerald-700 shadow-xs dark:bg-emerald-500 dark:text-slate-950 dark:hover:bg-emerald-400",
       },
       size: {
-        default: "h-10 px-4 py-2",
-        sm: "h-8 rounded-md px-3 text-xs",
-        lg: "h-11 rounded-lg px-5 text-sm",
-        icon: "h-9 w-9",
+        default: "min-h-10 px-4 py-2",
+        sm: "min-h-9 rounded-md px-3 py-1.5 text-xs sm:text-xs",
+        lg: "min-h-12 sm:min-h-11 rounded-xl sm:rounded-lg px-5 py-2.5 text-base sm:text-sm",
+        icon: "min-h-10 min-w-10 p-2",
       },
     },
     defaultVariants: {

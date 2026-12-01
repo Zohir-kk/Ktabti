@@ -57,15 +57,17 @@ export function InteractiveText({
 
   return (
     <div className="space-y-3">
-      <div className="flex flex-wrap items-center gap-2 border-b border-slate-100 pb-2 text-[11px] font-semibold dark:border-slate-800">
-        <span className="text-slate-500 dark:text-slate-400">Click highlighted phrases:</span>
+      <div className="flex flex-wrap items-center gap-1.5 border-b border-slate-100 pb-2.5 text-xs font-semibold dark:border-slate-800">
+        <span className="w-full sm:w-auto text-slate-600 dark:text-slate-400">
+          Tap highlighted text to view suggestions:
+        </span>
         {(Object.keys(ISSUE_TYPE_STYLES) as IssueType[]).map((key) => {
           const style = ISSUE_TYPE_STYLES[key];
           return (
             <span
               key={key}
               className={cn(
-                "rounded-full border px-2 py-0.5",
+                "rounded-full border px-2 py-0.5 text-[11px]",
                 style.bg,
                 style.text,
                 style.border
@@ -77,7 +79,7 @@ export function InteractiveText({
         })}
       </div>
 
-      <div className="min-h-[250px] whitespace-pre-wrap text-[15px] leading-7 text-[#0F172A] dark:text-slate-100">
+      <div className="min-h-[210px] sm:min-h-[270px] md:min-h-[300px] xl:min-h-[340px] max-w-[68ch] whitespace-pre-wrap text-base leading-8 sm:text-[15px] sm:leading-7 text-[#0F172A] dark:text-slate-100">
         {segments.map((seg, i) => {
           if (seg.kind === "text") {
             return <React.Fragment key={i}>{seg.content}</React.Fragment>;
@@ -89,10 +91,11 @@ export function InteractiveText({
             <button
               key={`${span.index}-${span.start}`}
               type="button"
+              data-inline-phrase="true"
               onClick={() => onSelectUpgrade(span.index)}
               aria-label={`${style.label} suggestion: ${span.text}`}
               className={cn(
-                "inline rounded-md border px-1 py-0.5 text-left font-medium transition-all cursor-pointer",
+                "inline rounded-md border px-1.5 py-0.5 text-left font-medium transition-all cursor-pointer",
                 style.bg,
                 style.text,
                 style.border,

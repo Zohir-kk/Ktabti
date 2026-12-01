@@ -385,8 +385,8 @@ export default function AdminDashboardPage() {
 
   return (
     <div className="min-h-screen bg-[#EEF2F6] dark:bg-[#0B1117]">
-      <header className="border-b border-slate-200/90 bg-white shadow-[0_1px_3px_rgba(15,23,42,0.04)] dark:border-slate-800 dark:bg-slate-900 dark:shadow-none">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
+      <header className="border-b border-slate-200/90 bg-white pt-[env(safe-area-inset-top,0px)] shadow-[0_1px_3px_rgba(15,23,42,0.06)] dark:border-slate-800 dark:bg-slate-900 dark:shadow-none">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-3.5 py-3 sm:px-6 lg:px-8">
           <div className="flex items-center gap-3">
             <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#0A382C] text-white shadow-xs dark:bg-emerald-600">
               <BookOpenCheck className="h-5 w-5" aria-hidden="true" />
@@ -426,7 +426,7 @@ export default function AdminDashboardPage() {
         </div>
       </header>
 
-      <main id="main-workspace" className="mx-auto max-w-6xl px-4 py-6 sm:px-6">
+      <main id="main-workspace" className="mx-auto max-w-7xl px-3.5 py-4 sm:px-6 sm:py-6 lg:px-8 lg:py-8">
         {!authChecked ? (
           <Card className="mx-auto max-w-md">
             <CardContent className="py-10 text-center text-sm text-slate-500 dark:text-slate-400">
@@ -470,7 +470,7 @@ export default function AdminDashboardPage() {
                       value={passcode}
                       onChange={(e) => setPasscode(e.target.value)}
                       placeholder="Enter owner passcode..."
-                      className="h-11 w-full rounded-xl border border-slate-300 bg-slate-50 px-3 text-sm text-[#0F172A] focus:bg-white dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:focus:bg-slate-950"
+                      className="min-h-11 w-full rounded-xl border border-slate-300 bg-slate-50 px-3 text-base sm:text-sm text-[#0F172A] focus:bg-white dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:focus:bg-slate-950"
                     />
                   </div>
                   <Button
@@ -604,7 +604,7 @@ export default function AdminDashboardPage() {
 
             <div className="grid gap-6 lg:grid-cols-12 lg:items-start">
               {/* Left: Create Keys Form */}
-              <Card className="lg:col-span-4">
+              <Card className="lg:col-span-4 lg:sticky lg:top-6">
                 <CardHeader>
                   <CardTitle className="flex items-center gap-2">
                     <Ticket className="h-4 w-4 text-[#0A382C] dark:text-emerald-400" aria-hidden="true" />
@@ -1004,7 +1004,7 @@ export default function AdminDashboardPage() {
         ref={editDialogRef}
         aria-labelledby="edit-trial-title"
         {...({ closedby: "any" } as Record<string, string>)}
-        className="m-auto w-[min(94vw,30rem)] rounded-2xl border border-slate-200 bg-white p-0 shadow-xl dark:border-slate-700 dark:bg-slate-900"
+        className="m-auto max-h-[90dvh] w-[min(94vw,30rem)] overflow-y-auto rounded-2xl border border-slate-200 bg-white p-0 shadow-xl dark:border-slate-700 dark:bg-slate-900"
       >
         <form onSubmit={handleSaveEdit} className="p-5 sm:p-6">
           <div className="flex items-start justify-between gap-3">
@@ -1045,7 +1045,7 @@ export default function AdminDashboardPage() {
                 value={editLabel}
                 onChange={(e) => setEditLabel(e.target.value)}
                 placeholder="e.g. Yacine or 3AS-Sci"
-                className="h-10 w-full rounded-lg border border-slate-300 bg-slate-50 px-3 text-sm text-[#0F172A] focus:bg-white dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:focus:bg-slate-950"
+                className="min-h-11 sm:min-h-10 w-full rounded-lg border border-slate-300 bg-slate-50 px-3 text-base sm:text-sm text-[#0F172A] focus:bg-white dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:focus:bg-slate-950"
               />
             </div>
 
@@ -1063,11 +1063,11 @@ export default function AdminDashboardPage() {
                 value={editEmail}
                 onChange={(e) => setEditEmail(e.target.value)}
                 placeholder="student@gmail.com"
-                className="h-10 w-full rounded-lg border border-slate-300 bg-slate-50 px-3 text-sm text-[#0F172A] focus:bg-white dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:focus:bg-slate-950"
+                className="min-h-11 sm:min-h-10 w-full rounded-lg border border-slate-300 bg-slate-50 px-3 text-base sm:text-sm text-[#0F172A] focus:bg-white dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:focus:bg-slate-950"
               />
             </div>
 
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <label
                   htmlFor="edit-quota"
@@ -1087,7 +1087,7 @@ export default function AdminDashboardPage() {
                       setEditQuota(e.target.value);
                     }
                   }}
-                  className="h-10 w-full rounded-lg border border-slate-300 bg-white px-2.5 text-sm font-semibold text-[#0F172A] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+                  className="min-h-11 sm:min-h-10 w-full rounded-lg border border-slate-300 bg-white px-2.5 text-base sm:text-sm font-semibold text-[#0F172A] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
                 >
                   <option value="10">10 evals</option>
                   <option value="25">25 evals</option>
@@ -1113,7 +1113,7 @@ export default function AdminDashboardPage() {
                   required
                   value={editExpiryDate}
                   onChange={(e) => setEditExpiryDate(e.target.value)}
-                  className="h-10 w-full rounded-lg border border-slate-300 bg-slate-50 px-2.5 text-sm text-[#0F172A] focus:bg-white dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:focus:bg-slate-950"
+                  className="min-h-11 sm:min-h-10 w-full rounded-lg border border-slate-300 bg-slate-50 px-2.5 text-base sm:text-sm text-[#0F172A] focus:bg-white dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:focus:bg-slate-950"
                 />
               </div>
             </div>
