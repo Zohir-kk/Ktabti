@@ -57,8 +57,8 @@ export function InteractiveText({
 
   return (
     <div className="space-y-3">
-      <div className="flex flex-wrap items-center gap-2 border-b border-slate-100 pb-2 text-[11px] font-semibold">
-        <span className="text-slate-500">Click highlighted phrases:</span>
+      <div className="flex flex-wrap items-center gap-2 border-b border-slate-100 pb-2 text-[11px] font-semibold dark:border-slate-800">
+        <span className="text-slate-500 dark:text-slate-400">Click highlighted phrases:</span>
         {(Object.keys(ISSUE_TYPE_STYLES) as IssueType[]).map((key) => {
           const style = ISSUE_TYPE_STYLES[key];
           return (
@@ -77,7 +77,7 @@ export function InteractiveText({
         })}
       </div>
 
-      <div className="min-h-[250px] whitespace-pre-wrap text-[15px] leading-7 text-[#0F172A]">
+      <div className="min-h-[250px] whitespace-pre-wrap text-[15px] leading-7 text-[#0F172A] dark:text-slate-100">
         {segments.map((seg, i) => {
           if (seg.kind === "text") {
             return <React.Fragment key={i}>{seg.content}</React.Fragment>;
@@ -96,7 +96,7 @@ export function InteractiveText({
                 style.bg,
                 style.text,
                 style.border,
-                isActive && `ring-2 ${style.ring} ring-offset-1`
+                isActive && `ring-2 ${style.ring} ring-offset-1 dark:ring-offset-slate-900`
               )}
             >
               {span.text}

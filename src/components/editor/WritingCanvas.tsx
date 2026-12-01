@@ -116,21 +116,21 @@ export function WritingCanvas({
   const isInRange = words >= minTarget && words <= maxTarget;
   const wordBadgeStyle =
     words === 0
-      ? "text-slate-500"
+      ? "text-slate-500 dark:text-slate-400"
       : isInRange
-        ? "text-emerald-700 font-semibold"
+        ? "text-emerald-700 font-semibold dark:text-emerald-400"
         : words < minTarget
-          ? "text-amber-700 font-semibold"
-          : "text-indigo-700 font-semibold";
+          ? "text-amber-700 font-semibold dark:text-amber-400"
+          : "text-indigo-700 font-semibold dark:text-indigo-400";
 
   return (
     <Card className="overflow-hidden">
-      <CardHeader className="border-b border-slate-100 bg-slate-50/60 pb-3">
+      <CardHeader className="border-b border-slate-100 bg-slate-50/60 pb-3 dark:border-slate-800 dark:bg-slate-800/50">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div
             role="group"
             aria-label="Editor view mode"
-            className="inline-flex rounded-lg border border-slate-200 bg-white p-0.5"
+            className="inline-flex rounded-lg border border-slate-200 bg-white p-0.5 dark:border-slate-700 dark:bg-slate-900"
           >
             <button
               type="button"
@@ -138,8 +138,8 @@ export function WritingCanvas({
               onClick={() => onModeChange("edit")}
               className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
                 editorMode === "edit"
-                  ? "bg-[#0A382C] text-white"
-                  : "text-slate-600 hover:text-slate-900"
+                  ? "bg-[#0A382C] text-white dark:bg-emerald-600"
+                  : "text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-slate-100"
               }`}
             >
               <PenLine className="h-3.5 w-3.5" aria-hidden="true" />
@@ -152,8 +152,8 @@ export function WritingCanvas({
               onClick={() => onModeChange("review")}
               className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer disabled:cursor-not-allowed disabled:opacity-45 ${
                 editorMode === "review"
-                  ? "bg-[#0A382C] text-white"
-                  : "text-slate-600 hover:text-slate-900"
+                  ? "bg-[#0A382C] text-white dark:bg-emerald-600"
+                  : "text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-slate-100"
               }`}
             >
               <Eye className="h-3.5 w-3.5" aria-hidden="true" />
@@ -204,7 +204,7 @@ export function WritingCanvas({
           <div
             role="status"
             aria-live="polite"
-            className="mb-3 flex items-center gap-2 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-semibold text-[#0A382C]"
+            className="mb-3 flex items-center gap-2 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-semibold text-[#0A382C] dark:border-emerald-800/70 dark:bg-emerald-950/60 dark:text-emerald-300"
           >
             <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
             <span>Reading handwritten or printed text from your image...</span>
@@ -215,7 +215,7 @@ export function WritingCanvas({
           <div>
             <label
               htmlFor="essay-draft-textarea"
-              className="mb-1.5 block text-xs font-semibold text-slate-600"
+              className="mb-1.5 block text-xs font-semibold text-slate-600 dark:text-slate-300"
             >
               Your Essay Draft (type, upload a photo, or press Ctrl+V to paste
               an image)
@@ -229,7 +229,7 @@ export function WritingCanvas({
               value={draftText}
               onChange={(e) => onDraftChange(e.target.value)}
               placeholder="Start writing your Written Expression here, or paste (Ctrl+V) a screenshot/photo of your essay..."
-              className="min-h-[260px] w-full resize-y rounded-xl border border-slate-200 bg-white p-3.5 text-[15px] leading-7 text-[#0F172A] placeholder:text-slate-400 disabled:bg-slate-50 disabled:opacity-70"
+              className="min-h-[260px] w-full resize-y rounded-xl border border-slate-200 bg-white p-3.5 text-[15px] leading-7 text-[#0F172A] placeholder:text-slate-400 disabled:bg-slate-50 disabled:opacity-70 dark:border-slate-700 dark:bg-slate-950/60 dark:text-slate-100 dark:placeholder:text-slate-500 dark:disabled:bg-slate-900"
             />
           </div>
         ) : (
@@ -242,14 +242,14 @@ export function WritingCanvas({
           />
         )}
 
-        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-3">
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-3 dark:border-slate-800">
           <div className="flex flex-wrap items-center gap-3 text-xs">
             <span className={wordBadgeStyle}>
               {words} {words === 1 ? "word" : "words"} (Target: {minTarget}–
               {maxTarget})
             </span>
-            <span className="text-slate-400">·</span>
-            <span className="text-slate-500">
+            <span className="text-slate-400 dark:text-slate-600">·</span>
+            <span className="text-slate-500 dark:text-slate-400">
               {sentences} {sentences === 1 ? "sentence" : "sentences"}
             </span>
           </div>

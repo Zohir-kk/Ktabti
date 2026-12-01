@@ -17,7 +17,7 @@ export async function POST(req: Request) {
   const secret = process.env.ADMIN_BYPASS_KEY?.trim();
   if (!secret) {
     return NextResponse.json(
-      { error: "ADMIN_BYPASS_KEY is not configured in .env.local." },
+      { error: "Admin access is not configured on the server." },
       { status: 503 }
     );
   }

@@ -13,7 +13,8 @@ import {
 import { WRITING_PROMPTS, type WritingPrompt } from "@/data/prompts";
 import { normalizeScores, replacePhraseInDraft } from "@/lib/utils";
 
-const STORAGE_KEY = "qalamai:workspace:v1";
+const STORAGE_KEY = "qalamai:workspace:v2";
+const LEGACY_STORAGE_KEY = "qalamai:workspace:v1";
 
 interface PersistedState {
   studyYear: StudyYear;
@@ -28,9 +29,7 @@ interface PersistedState {
 export function useEssayCoach() {
   const [studyYear, setStudyYearState] = useState<StudyYear>("3AS");
   const [studyBranch, setStudyBranchState] = useState<StudyBranch>("SCI_TECH");
-  const [selectedPromptId, setSelectedPromptId] = useState<string>(
-    WRITING_PROMPTS[0].id
-  );
+  const [selectedPromptId, setSelectedPromptId] = useState<string>("");
   const [useCustomPrompt, setUseCustomPrompt] = useState(false);
   const [customPromptText, setCustomPromptText] = useState("");
   const [draftText, setDraftText] = useState("");
@@ -87,8 +86,10 @@ export function useEssayCoach() {
   useEffect(() => {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
-      if (raw) {
-        const saved = JSON.parse(raw) as Partial<PersistedState>;
+      const legacyRaw = !raw ? localStorage.getItem(LEGACY_STORAGE_KEY) : null;
+      const source = raw || legacyRaw;
+      if (source) {
+        const saved = JSON.parse(source) as Partial<PersistedState>;
         const year: StudyYear =
           saved.studyYear === "1AS" ||
           saved.studyYear === "2AS" ||
@@ -103,11 +104,13 @@ export function useEssayCoach() {
 
         setStudyYearState(year);
         setStudyBranchState(branch);
-        if (saved.selectedPromptId) setSelectedPromptId(saved.selectedPromptId);
+        if (raw && typeof saved.selectedPromptId === "string") {
+          setSelectedPromptId(saved.selectedPromptId);
+        }
         if (typeof saved.customPromptText === "string") {
           setCustomPromptText(saved.customPromptText);
         }
-        if (typeof saved.useCustomPrompt === "boolean") {
+        if (raw && typeof saved.useCustomPrompt === "boolean") {
           setUseCustomPrompt(saved.useCustomPrompt);
         }
         if (typeof saved.draftText === "string") {
@@ -159,10 +162,8 @@ export function useEssayCoach() {
   }, [studyYear, studyBranch]);
 
   const activePrompt: WritingPrompt | undefined = useMemo(() => {
-    return (
-      availablePrompts.find((p) => p.id === selectedPromptId) ||
-      availablePrompts[0]
-    );
+    if (!selectedPromptId) return undefined;
+    return availablePrompts.find((p) => p.id === selectedPromptId);
   }, [availablePrompts, selectedPromptId]);
 
   const effectivePromptText = useCustomPrompt
@@ -205,10 +206,10 @@ export function useEssayCoach() {
         (p) => p.years.includes(nextYear) && p.branches.includes(nextBranch)
       );
       if (
-        matchingPrompts.length > 0 &&
+        selectedPromptId &&
         !matchingPrompts.some((p) => p.id === selectedPromptId)
       ) {
-        setSelectedPromptId(matchingPrompts[0].id);
+        setSelectedPromptId("");
       }
       if (object || previousEvaluation) {
         clearEvaluationState();
@@ -225,10 +226,10 @@ export function useEssayCoach() {
         (p) => p.years.includes(studyYear) && p.branches.includes(nextBranch)
       );
       if (
-        matchingPrompts.length > 0 &&
+        selectedPromptId &&
         !matchingPrompts.some((p) => p.id === selectedPromptId)
       ) {
-        setSelectedPromptId(matchingPrompts[0].id);
+        setSelectedPromptId("");
       }
       if (object || previousEvaluation) {
         clearEvaluationState();

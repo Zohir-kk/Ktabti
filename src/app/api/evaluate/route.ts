@@ -183,8 +183,7 @@ export async function POST(req: Request) {
     if (!useDeepModel && !process.env.GOOGLE_GENERATIVE_AI_API_KEY) {
       return Response.json(
         {
-          error:
-            "Neither GOOGLE_GENERATIVE_AI_API_KEY nor ANTHROPIC_API_KEY is configured in .env.local.",
+          error: "AI evaluation service is not configured on the server.",
         },
         { status: 503 }
       );

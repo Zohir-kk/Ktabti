@@ -22,7 +22,7 @@ export function DarjaText({ text, className }: DarjaTextProps) {
             <bdi
               key={idx}
               dir="ltr"
-              className="mx-0.5 inline-block rounded bg-white/70 px-1 font-medium text-[#0A382C]"
+              className="mx-0.5 inline-block rounded bg-white/70 px-1 font-medium text-[#0A382C] dark:bg-slate-800/90 dark:text-emerald-300"
             >
               {part}
             </bdi>

@@ -126,8 +126,8 @@ export function TrialKeyModal({ trial, onTrialChanged }: TrialKeyModalProps) {
           onClick={() => dialogRef.current?.showModal()}
           className={`inline-flex h-10 items-center gap-1.5 rounded-lg border px-3 text-xs font-semibold transition-colors cursor-pointer ${
             trial
-              ? "border-indigo-300 bg-indigo-50 text-indigo-900"
-              : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
+              ? "border-indigo-300 bg-indigo-50 text-indigo-900 dark:border-indigo-700/70 dark:bg-indigo-950/60 dark:text-indigo-200"
+              : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
           }`}
         >
           <Ticket className="h-4 w-4" aria-hidden="true" />
@@ -141,7 +141,7 @@ export function TrialKeyModal({ trial, onTrialChanged }: TrialKeyModalProps) {
             onClick={handleDeactivate}
             title="Log off trial"
             aria-label="Log off trial"
-            className="inline-flex h-10 items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer disabled:opacity-50"
+            className="inline-flex h-10 items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer disabled:opacity-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
           >
             <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Log off</span>
@@ -153,18 +153,18 @@ export function TrialKeyModal({ trial, onTrialChanged }: TrialKeyModalProps) {
         ref={dialogRef}
         aria-labelledby="trial-modal-title"
         {...({ closedby: "any" } as Record<string, string>)}
-        className="m-auto w-[min(92vw,28rem)] rounded-2xl border border-slate-200 bg-white p-0 shadow-xl"
+        className="m-auto w-[min(92vw,28rem)] rounded-2xl border border-slate-200 bg-white p-0 shadow-xl dark:border-slate-700 dark:bg-slate-900"
       >
         <div className="p-5 sm:p-6">
           <div className="flex items-start justify-between gap-3">
             <div>
               <h1
                 id="trial-modal-title"
-                className="text-base font-bold text-[#0F172A]"
+                className="text-base font-bold text-[#0F172A] dark:text-slate-100"
               >
                 {trial ? "Active Student Trial" : "Activate Your Trial Key"}
               </h1>
-              <p className="mt-0.5 text-xs text-slate-500">
+              <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
                 {trial
                   ? "Your trial key is permanently linked to your email."
                   : "Enter your trial key and email to activate immediately (1 trial key per email)."}
@@ -174,7 +174,7 @@ export function TrialKeyModal({ trial, onTrialChanged }: TrialKeyModalProps) {
               type="button"
               onClick={() => dialogRef.current?.close()}
               aria-label="Close modal"
-              className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 hover:text-slate-900 cursor-pointer"
+              className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 hover:text-slate-900 cursor-pointer dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-100"
             >
               <X className="h-4 w-4" aria-hidden="true" />
             </button>
@@ -182,28 +182,28 @@ export function TrialKeyModal({ trial, onTrialChanged }: TrialKeyModalProps) {
 
           {trial ? (
             <div className="mt-4 space-y-4">
-              <div className="space-y-1.5 rounded-xl border border-slate-200 bg-slate-50 p-3.5 text-xs">
+              <div className="space-y-1.5 rounded-xl border border-slate-200 bg-slate-50 p-3.5 text-xs dark:border-slate-700 dark:bg-slate-800/70">
                 <p>
-                  <span className="font-semibold text-slate-500">Key: </span>
-                  <span className="font-bold text-[#0F172A]">{trial.code}</span>
+                  <span className="font-semibold text-slate-500 dark:text-slate-400">Key: </span>
+                  <span className="font-bold text-[#0F172A] dark:text-slate-100">{trial.code}</span>
                 </p>
                 <p>
-                  <span className="font-semibold text-slate-500">Email: </span>
-                  <span className="font-semibold text-slate-800">
+                  <span className="font-semibold text-slate-500 dark:text-slate-400">Email: </span>
+                  <span className="font-semibold text-slate-800 dark:text-slate-200">
                     {trial.email}
                   </span>
                 </p>
                 <p>
-                  <span className="font-semibold text-slate-500">
+                  <span className="font-semibold text-slate-500 dark:text-slate-400">
                     Remaining:{" "}
                   </span>
-                  <span className="font-bold text-emerald-700">
+                  <span className="font-bold text-emerald-700 dark:text-emerald-400">
                     {remainingLabel} evaluations
                   </span>
                 </p>
                 <p>
-                  <span className="font-semibold text-slate-500">Expires: </span>
-                  <span className="text-slate-700">
+                  <span className="font-semibold text-slate-500 dark:text-slate-400">Expires: </span>
+                  <span className="text-slate-700 dark:text-slate-300">
                     {new Date(trial.expiresAt).toLocaleDateString()}
                   </span>
                 </p>
@@ -230,7 +230,7 @@ export function TrialKeyModal({ trial, onTrialChanged }: TrialKeyModalProps) {
               <div>
                 <label
                   htmlFor="trial-code-input"
-                  className="mb-1 block text-xs font-semibold text-slate-700"
+                  className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300"
                 >
                   Trial Key
                 </label>
@@ -243,14 +243,14 @@ export function TrialKeyModal({ trial, onTrialChanged }: TrialKeyModalProps) {
                   value={code}
                   onChange={(e) => setCode(e.target.value.toUpperCase())}
                   placeholder="BAC-7K9M"
-                  className="h-11 w-full rounded-xl border border-slate-300 bg-slate-50 px-3 font-mono text-sm font-semibold uppercase tracking-wide text-[#0F172A] focus:bg-white"
+                  className="h-11 w-full rounded-xl border border-slate-300 bg-slate-50 px-3 font-mono text-sm font-semibold uppercase tracking-wide text-[#0F172A] focus:bg-white dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:focus:bg-slate-950"
                 />
               </div>
 
               <div>
                 <label
                   htmlFor="trial-email-input"
-                  className="mb-1 block text-xs font-semibold text-slate-700"
+                  className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300"
                 >
                   Your Email Address
                 </label>
@@ -263,7 +263,7 @@ export function TrialKeyModal({ trial, onTrialChanged }: TrialKeyModalProps) {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="student@gmail.com"
-                  className="h-11 w-full rounded-xl border border-slate-300 bg-slate-50 px-3 text-sm text-[#0F172A] focus:bg-white"
+                  className="h-11 w-full rounded-xl border border-slate-300 bg-slate-50 px-3 text-sm text-[#0F172A] focus:bg-white dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:focus:bg-slate-950"
                 />
               </div>
 

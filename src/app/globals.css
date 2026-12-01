@@ -1,21 +1,87 @@
 @import "tailwindcss";
 
+@custom-variant dark {
+  &:where(:root:has(> head > meta[name="color-scheme"][content="dark"]), :root:has(> head > meta[name="color-scheme"][content="dark"]) *) {
+    @slot;
+  }
+  @media (prefers-color-scheme: dark) {
+    &:where(:root:not(:has(> head > meta[name="color-scheme"][content="light"])), :root:not(:has(> head > meta[name="color-scheme"][content="light"])) *) {
+      @slot;
+    }
+  }
+}
+
 @theme {
   --font-sans: var(--font-cairo), ui-sans-serif, system-ui, sans-serif;
   --color-brand: #0a382c;
   --color-brand-accent: #10b981;
 }
 
+:root {
+  color-scheme: light dark;
+
+  --surface-canvas-light: #eef2f6;
+  --surface-canvas-dark: #0b1117;
+  --text-primary-light: #0f172a;
+  --text-primary-dark: #f1f5f9;
+  --focus-ring-light: #0a382c;
+  --focus-ring-dark: #34d399;
+  --progress-track-light: #e2e8f0;
+  --progress-track-dark: #1e293b;
+  --progress-bar-light: #0a382c;
+  --progress-bar-dark: #10b981;
+
+  --surface-canvas: var(--surface-canvas-light);
+  --text-primary: var(--text-primary-light);
+  --focus-ring: var(--focus-ring-light);
+  --progress-track: var(--progress-track-light);
+  --progress-bar: var(--progress-bar-light);
+  --scrollbar-track: #f1f5f9;
+  --scrollbar-thumb: #94a3b8;
+
+  @media (prefers-color-scheme: dark) {
+    --surface-canvas: var(--surface-canvas-dark);
+    --text-primary: var(--text-primary-dark);
+    --focus-ring: var(--focus-ring-dark);
+    --progress-track: var(--progress-track-dark);
+    --progress-bar: var(--progress-bar-dark);
+    --scrollbar-track: #0f172a;
+    --scrollbar-thumb: #475569;
+  }
+
+  @supports (color: light-dark(white, black)) {
+    --surface-canvas: light-dark(var(--surface-canvas-light), var(--surface-canvas-dark));
+    --text-primary: light-dark(var(--text-primary-light), var(--text-primary-dark));
+    --focus-ring: light-dark(var(--focus-ring-light), var(--focus-ring-dark));
+    --progress-track: light-dark(var(--progress-track-light), var(--progress-track-dark));
+    --progress-bar: light-dark(var(--progress-bar-light), var(--progress-bar-dark));
+    --scrollbar-track: light-dark(#f1f5f9, #0f172a);
+    --scrollbar-thumb: light-dark(#94a3b8, #475569);
+  }
+
+  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+  accent-color: var(--focus-ring);
+
+  &:has(> head > meta[name="color-scheme"][content="dark"]) {
+    color-scheme: dark;
+  }
+
+  &:has(> head > meta[name="color-scheme"][content="light"]) {
+    color-scheme: light;
+  }
+}
+
 @layer base {
+  html,
   body {
-    background-color: #f8fafc;
-    color: #0f172a;
+    background-color: var(--surface-canvas);
+    color: var(--text-primary);
     font-family: var(--font-cairo), ui-sans-serif, system-ui, sans-serif;
     -webkit-font-smoothing: antialiased;
   }
 
   :focus-visible {
-    outline: 2px solid #0a382c;
+    outline: 2px solid var(--focus-ring);
     outline-offset: 2px;
   }
 }
@@ -32,13 +98,23 @@ dialog::backdrop {
   backdrop-filter: blur(2px);
 }
 
+:root:has(> head > meta[name="color-scheme"][content="dark"]) dialog::backdrop {
+  background-color: rgb(2 6 23 / 0.7);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not(:has(> head > meta[name="color-scheme"][content="light"])) dialog::backdrop {
+    background-color: rgb(2 6 23 / 0.7);
+  }
+}
+
 /* Native <progress> styling for rubric score bars (separate vendor pseudo-elements) */
 progress.rubric-progress {
   appearance: none;
   width: 100%;
   height: 0.5rem;
   border-radius: 9999px;
-  background-color: #e2e8f0;
+  background-color: var(--progress-track);
   overflow: hidden;
 }
 
@@ -47,13 +123,13 @@ progress.rubric-progress::-webkit-progress-bar {
 }
 
 progress.rubric-progress::-webkit-progress-value {
-  background-color: #0a382c;
+  background-color: var(--progress-bar);
   border-radius: 9999px;
   transition: inline-size 0.3s ease;
 }
 
 progress.rubric-progress::-moz-progress-bar {
-  background-color: #0a382c;
+  background-color: var(--progress-bar);
   border-radius: 9999px;
   transition: inline-size 0.3s ease;
 }

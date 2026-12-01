@@ -21,8 +21,11 @@ Instead of rewriting essays for students, QalamAI grades drafts against official
   * Upload/snap a photo of a handwritten copybook or press `Ctrl+V` / `Cmd+V` to paste a screenshot; transcribed verbatim using Gemini Vision (with Claude Haiku fallback).
 * **Rate Limiting, Student Trial Keys & Admin Console (`/admin`):**
   * Public visitors are capped at **10 evaluations/day** via Upstash Redis.
-  * Owners can unlock **Unlimited Mode** via `ADMIN_BYPASS_KEY` and manage short student trial keys (`BAC-XXXX` or custom keys) on `/admin`.
+  * Owners can sign in at `/admin` using `ADMIN_BYPASS_KEY` to unlock **Unlimited Mode** and manage student trial keys (`BAC-XXXX` or custom keys).
   * Each trial key is bound **1-to-1** to a student email, activates directly, and triggers in-app activation alerts (plus optional email notifications).
+* **Light & Dark Mode + Flexible Exam Topics:**
+  * Follows system light/dark preferences automatically with a persistent header toggle across `/` and `/admin`.
+  * Starts with a blank **Exam Topic** selector so students can choose a curriculum topic or paste their own custom exam prompt.
 
 ---
 

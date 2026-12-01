@@ -57,7 +57,7 @@ export default function HomePage() {
   ]);
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC]">
+    <div className="min-h-screen bg-[#EEF2F6] dark:bg-[#0B1117]">
       <Navbar
         studyYear={studyYear}
         onYearChange={setStudyYear}
@@ -117,21 +117,22 @@ export default function HomePage() {
             className="space-y-5 lg:col-span-5"
           >
             {!evaluation && !isLoading ? (
-              <Card className="border-dashed bg-white/70">
+              <Card className="border-dashed border-slate-300 bg-white/95 dark:border-slate-700 dark:bg-slate-900/70">
                 <CardContent className="flex flex-col items-center justify-center px-6 py-12 text-center">
-                  <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-[#0A382C]/10 text-[#0A382C]">
+                  <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-[#0A382C]/10 text-[#0A382C] dark:bg-emerald-950/80 dark:text-emerald-400">
                     <BookMarked className="h-6 w-6" aria-hidden="true" />
                   </div>
-                  <h2 className="text-base font-bold text-[#0F172A]">
+                  <h2 className="text-base font-bold text-[#0F172A] dark:text-slate-100">
                     Ready to Grade Your Written Expression
                   </h2>
-                  <p className="mt-1.5 max-w-sm text-xs leading-relaxed text-slate-600">
-                    Write your draft, upload a photo of your notebook, or click{" "}
-                    <span className="font-semibold text-[#0A382C]">
-                      Load Sample Draft
+                  <p className="mt-1.5 max-w-sm text-xs leading-relaxed text-slate-600 dark:text-slate-300">
+                    Choose an{" "}
+                    <span className="font-semibold text-[#0A382C] dark:text-emerald-400">
+                      Exam Topic
                     </span>{" "}
-                    to test official {studyYear} rubric grading with Algerian
-                    Darja explanations.
+                    (or paste a custom prompt), write your draft or upload a
+                    photo, and get official {studyYear} rubric grading with
+                    Algerian Darja feedback.
                   </p>
                 </CardContent>
               </Card>
@@ -153,14 +154,14 @@ export default function HomePage() {
                 {upgrades.length > 0 ? (
                   <div className="space-y-3">
                     <div className="flex items-center justify-between px-0.5">
-                      <h2 className="flex items-center gap-1.5 text-sm font-bold text-[#0F172A]">
+                      <h2 className="flex items-center gap-1.5 text-sm font-bold text-[#0F172A] dark:text-slate-100">
                         <Sparkles
-                          className="h-4 w-4 text-[#0A382C]"
+                          className="h-4 w-4 text-[#0A382C] dark:text-emerald-400"
                           aria-hidden="true"
                         />
                         <span>Targeted Phrase Upgrades ({upgrades.length})</span>
                       </h2>
-                      <span className="text-xs font-semibold text-slate-500">
+                      <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">
                         {resolvedUpgrades.size}/{upgrades.length} applied
                         {ignoredUpgrades.size > 0
                           ? ` · ${ignoredUpgrades.size} ignored`
@@ -191,10 +192,10 @@ export default function HomePage() {
                   </div>
                 ) : (
                   !isLoading && (
-                    <Card className="border-emerald-200 bg-emerald-50/50">
-                      <CardContent className="flex items-center gap-3 p-4 text-xs text-emerald-950">
+                    <Card className="border-emerald-200 bg-emerald-50/50 dark:border-emerald-800/70 dark:bg-emerald-950/40">
+                      <CardContent className="flex items-center gap-3 p-4 text-xs text-emerald-950 dark:text-emerald-100">
                         <CheckCircle2
-                          className="h-5 w-5 shrink-0 text-emerald-700"
+                          className="h-5 w-5 shrink-0 text-emerald-700 dark:text-emerald-400"
                           aria-hidden="true"
                         />
                         <p>

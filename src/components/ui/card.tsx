@@ -8,7 +8,7 @@ export function Card({
   return (
     <div
       className={cn(
-        "rounded-xl border border-[#E2E8F0] bg-white shadow-xs",
+        "rounded-xl border border-slate-200/90 bg-white shadow-[0_2px_8px_-2px_rgba(15,23,42,0.08),0_1px_2px_rgba(15,23,42,0.04)] dark:border-slate-800 dark:bg-slate-900 dark:shadow-xs",
         className
       )}
       {...props}
@@ -35,7 +35,7 @@ export function CardTitle({
   return (
     <h2
       className={cn(
-        "text-base font-bold leading-tight tracking-tight text-[#0F172A]",
+        "text-base font-bold leading-tight tracking-tight text-[#0F172A] dark:text-slate-100",
         className
       )}
       {...props}

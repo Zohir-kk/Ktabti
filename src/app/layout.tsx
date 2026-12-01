@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Cairo } from "next/font/google";
-import { Toaster } from "sonner";
+import { ThemeToaster } from "@/components/layout/ThemeToaster";
 import "./globals.css";
 
 const cairo = Cairo({
@@ -16,6 +16,9 @@ export const metadata: Metadata = {
     "AI-powered English Written Expression evaluator and coach calibrated for Algerian 1AS, 2AS, and 3AS (BAC) students with bilingual English and Darja feedback.",
 };
 
+const COLOR_SCHEME_INIT_SCRIPT =
+  'try{var s=localStorage.getItem("color-scheme");if(s==="light"||s==="dark"){var m=document.querySelector(\'meta[name="color-scheme"]\');if(m)m.content=s;}}catch(e){}';
+
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -23,18 +26,24 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className={cairo.variable} suppressHydrationWarning>
+      <head>
+        <meta name="color-scheme" content="light dark" />
+        <script
+          dangerouslySetInnerHTML={{ __html: COLOR_SCHEME_INIT_SCRIPT }}
+        />
+      </head>
       <body
         suppressHydrationWarning
-        className="min-h-screen bg-[#F8FAFC] text-[#0F172A] antialiased"
+        className="min-h-screen bg-[#EEF2F6] text-[#0F172A] antialiased dark:bg-[#0B1117] dark:text-slate-100"
       >
         <a
           href="#main-workspace"
-          className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-md focus:bg-[#0A382C] focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-md focus:bg-[#0A382C] focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white dark:focus:bg-emerald-500 dark:focus:text-slate-950"
         >
           Skip to workspace
         </a>
         {children}
-        <Toaster position="bottom-right" richColors closeButton />
+        <ThemeToaster />
       </body>
     </html>
   );

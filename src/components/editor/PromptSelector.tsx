@@ -90,10 +90,10 @@ export function PromptSelector({
       <CardHeader className="pb-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <FileText className="h-4 w-4 text-[#0A382C]" aria-hidden="true" />
+            <FileText className="h-4 w-4 text-[#0A382C] dark:text-emerald-400" aria-hidden="true" />
             <label
               htmlFor="topic-select"
-              className="text-sm font-bold text-[#0F172A]"
+              className="text-sm font-bold text-[#0F172A] dark:text-slate-100"
             >
               Exam Topic
             </label>
@@ -122,8 +122,15 @@ export function PromptSelector({
               id="topic-select"
               value={activePrompt?.id || ""}
               onChange={(e) => onSelectPrompt(e.target.value)}
-              className="h-10 w-full rounded-lg border border-slate-200 bg-slate-50 px-3 text-sm font-semibold text-[#0F172A]"
+              className={`h-10 w-full rounded-lg border border-slate-200 bg-slate-50 px-3 text-sm font-semibold dark:border-slate-700 dark:bg-slate-800 ${
+                activePrompt
+                  ? "text-[#0F172A] dark:text-slate-100"
+                  : "text-slate-500 dark:text-slate-400"
+              }`}
             >
+              <option value="">
+                -- Select an exam topic (or click Custom Prompt) --
+              </option>
               {prompts.map((p) => (
                 <option key={p.id} value={p.id}>
                   [{p.unit}] {p.title} ({p.genre})
@@ -134,70 +141,72 @@ export function PromptSelector({
         )}
       </CardHeader>
 
-      <CardContent className="space-y-3">
-        {useCustomPrompt ? (
-          <div className="rounded-lg border border-emerald-200 bg-emerald-50/40 p-3">
-            <div className="mb-1.5 flex items-center gap-2">
-              <Badge variant="emerald">Custom Prompt</Badge>
-            </div>
-            <p className="text-sm leading-relaxed text-slate-800">
-              {customPromptText}
-            </p>
-          </div>
-        ) : activePrompt ? (
-          <div className="space-y-2.5 rounded-lg border border-slate-200 bg-slate-50/70 p-3.5">
-            <div className="flex flex-wrap items-center gap-1.5">
-              <Badge variant="default">{activePrompt.unit}</Badge>
-              <Badge variant="outline">{activePrompt.genre}</Badge>
-              <Badge variant="secondary">Target: {activePrompt.targetWords}</Badge>
-            </div>
-            <p className="text-sm leading-relaxed text-slate-800">
-              {activePrompt.promptText}
-            </p>
-
-            {activePrompt.guidedNotes && activePrompt.guidedNotes.length > 0 && (
-              <div className="border-t border-slate-200 pt-2">
-                <button
-                  type="button"
-                  aria-expanded={showNotes}
-                  onClick={() => setShowNotes((v) => !v)}
-                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0A382C] hover:underline cursor-pointer"
-                >
-                  <ListChecks className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>
-                    {showNotes ? "Hide" : "Show"} BAC Topic 1 Guided Notes
-                  </span>
-                </button>
-                {showNotes && (
-                  <ul className="mt-1.5 list-disc space-y-1 pl-5 text-xs text-slate-600">
-                    {activePrompt.guidedNotes.map((note, idx) => (
-                      <li key={idx}>{note}</li>
-                    ))}
-                  </ul>
-                )}
+      {(useCustomPrompt || activePrompt) && (
+        <CardContent className="space-y-3">
+          {useCustomPrompt ? (
+            <div className="rounded-lg border border-emerald-200 bg-emerald-50/40 p-3 dark:border-emerald-800/70 dark:bg-emerald-950/35">
+              <div className="mb-1.5 flex items-center gap-2">
+                <Badge variant="emerald">Custom Prompt</Badge>
               </div>
-            )}
-          </div>
-        ) : null}
-      </CardContent>
+              <p className="text-sm leading-relaxed text-slate-800 dark:text-slate-200">
+                {customPromptText}
+              </p>
+            </div>
+          ) : activePrompt ? (
+            <div className="space-y-2.5 rounded-lg border border-slate-200 bg-slate-50/70 p-3.5 dark:border-slate-800 dark:bg-slate-800/60">
+              <div className="flex flex-wrap items-center gap-1.5">
+                <Badge variant="default">{activePrompt.unit}</Badge>
+                <Badge variant="outline">{activePrompt.genre}</Badge>
+                <Badge variant="secondary">Target: {activePrompt.targetWords}</Badge>
+              </div>
+              <p className="text-sm leading-relaxed text-slate-800 dark:text-slate-200">
+                {activePrompt.promptText}
+              </p>
+
+              {activePrompt.guidedNotes && activePrompt.guidedNotes.length > 0 && (
+                <div className="border-t border-slate-200 pt-2 dark:border-slate-700">
+                  <button
+                    type="button"
+                    aria-expanded={showNotes}
+                    onClick={() => setShowNotes((v) => !v)}
+                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0A382C] hover:underline cursor-pointer dark:text-emerald-400"
+                  >
+                    <ListChecks className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>
+                      {showNotes ? "Hide" : "Show"} BAC Topic 1 Guided Notes
+                    </span>
+                  </button>
+                  {showNotes && (
+                    <ul className="mt-1.5 list-disc space-y-1 pl-5 text-xs text-slate-600 dark:text-slate-300">
+                      {activePrompt.guidedNotes.map((note, idx) => (
+                        <li key={idx}>{note}</li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
+              )}
+            </div>
+          ) : null}
+        </CardContent>
+      )}
 
       {/* Native <dialog> modal without redundant role/aria-modal */}
       <dialog
         ref={dialogRef}
         aria-labelledby="custom-prompt-title"
         {...({ closedby: "any" } as Record<string, string>)}
-        className="m-auto w-[min(92vw,34rem)] rounded-2xl border border-slate-200 bg-white p-0 shadow-xl"
+        className="m-auto w-[min(92vw,34rem)] rounded-2xl border border-slate-200 bg-white p-0 shadow-xl dark:border-slate-700 dark:bg-slate-900"
       >
         <form onSubmit={handleSaveCustomPrompt} className="p-5 sm:p-6">
           <div className="flex items-start justify-between gap-3">
             <div>
               <h1
                 id="custom-prompt-title"
-                className="text-base font-bold text-[#0F172A]"
+                className="text-base font-bold text-[#0F172A] dark:text-slate-100"
               >
                 Paste Custom Exam Prompt
               </h1>
-              <p className="mt-0.5 text-xs text-slate-500">
+              <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
                 Paste a Written Expression topic from your mock exam, textbook, or past BAC paper.
               </p>
             </div>
@@ -205,7 +214,7 @@ export function PromptSelector({
               type="button"
               onClick={closeModal}
               aria-label="Close modal"
-              className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 hover:text-slate-900 cursor-pointer"
+              className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 hover:text-slate-900 cursor-pointer dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-100"
             >
               <X className="h-4 w-4" aria-hidden="true" />
             </button>
@@ -214,7 +223,7 @@ export function PromptSelector({
           <div className="mt-4">
             <label
               htmlFor="custom-prompt-textarea"
-              className="mb-1.5 block text-xs font-semibold text-slate-700"
+              className="mb-1.5 block text-xs font-semibold text-slate-700 dark:text-slate-300"
             >
               Prompt Instructions
             </label>
@@ -229,7 +238,7 @@ export function PromptSelector({
               value={draftCustomPrompt}
               onChange={(e) => setDraftCustomPrompt(e.target.value)}
               placeholder="e.g. Write an article of about 80 to 120 words explaining the role of youth in fighting corruption..."
-              className="w-full rounded-xl border border-slate-300 bg-slate-50 p-3 text-sm text-[#0F172A] focus:bg-white"
+              className="w-full rounded-xl border border-slate-300 bg-slate-50 p-3 text-sm text-[#0F172A] focus:bg-white dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:bg-slate-950"
             />
           </div>
 

@@ -26,6 +26,7 @@ import type { AdminNotification, TrialSummary } from "@/lib/trials";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { ThemeToggle } from "@/components/layout/ThemeToggle";
 
 export default function AdminDashboardPage() {
   const [authChecked, setAuthChecked] = useState(false);
@@ -383,27 +384,28 @@ export default function AdminDashboardPage() {
   }, [trials]);
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC]">
-      <header className="border-b border-[#E2E8F0] bg-white">
+    <div className="min-h-screen bg-[#EEF2F6] dark:bg-[#0B1117]">
+      <header className="border-b border-slate-200/90 bg-white shadow-[0_1px_3px_rgba(15,23,42,0.04)] dark:border-slate-800 dark:bg-slate-900 dark:shadow-none">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#0A382C] text-white shadow-xs">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#0A382C] text-white shadow-xs dark:bg-emerald-600">
               <BookOpenCheck className="h-5 w-5" aria-hidden="true" />
             </div>
             <div>
-              <h1 className="text-base font-bold text-[#0F172A] sm:text-lg">
+              <h1 className="text-base font-bold text-[#0F172A] dark:text-slate-100 sm:text-lg">
                 QalamAI Admin Console
               </h1>
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-slate-500 dark:text-slate-400">
                 Create &amp; manage student trial keys (1 email ↔ 1 key)
               </p>
             </div>
           </div>
 
           <div className="flex items-center gap-2">
+            <ThemeToggle />
             <Link
               href="/"
-              className="inline-flex h-10 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+              className="inline-flex h-10 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
             >
               <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Back to Coach</span>
@@ -427,7 +429,7 @@ export default function AdminDashboardPage() {
       <main id="main-workspace" className="mx-auto max-w-6xl px-4 py-6 sm:px-6">
         {!authChecked ? (
           <Card className="mx-auto max-w-md">
-            <CardContent className="py-10 text-center text-sm text-slate-500">
+            <CardContent className="py-10 text-center text-sm text-slate-500 dark:text-slate-400">
               Checking admin session...
             </CardContent>
           </Card>
@@ -435,20 +437,19 @@ export default function AdminDashboardPage() {
           <Card className="mx-auto mt-8 max-w-md">
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
-                <KeyRound className="h-5 w-5 text-[#0A382C]" aria-hidden="true" />
+                <KeyRound className="h-5 w-5 text-[#0A382C] dark:text-emerald-400" aria-hidden="true" />
                 <span>Admin Sign In</span>
               </CardTitle>
-              <p className="text-xs text-slate-500">
-                Sign in with your <code className="font-semibold">ADMIN_BYPASS_KEY</code> to generate trial keys and unlock unlimited evaluations.
+              <p className="text-xs text-slate-500 dark:text-slate-400">
+                Sign in with your owner passcode to generate trial keys and unlock unlimited evaluations.
               </p>
             </CardHeader>
             <CardContent>
               {!adminConfigured ? (
-                <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-xs leading-relaxed text-amber-950">
-                  <p className="font-bold">ADMIN_BYPASS_KEY is not set yet.</p>
+                <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-xs leading-relaxed text-amber-950 dark:border-amber-800/70 dark:bg-amber-950/50 dark:text-amber-200">
+                  <p className="font-bold">Admin access is not configured yet.</p>
                   <p className="mt-1">
-                    Add <code className="rounded bg-white px-1 py-0.5 font-semibold">ADMIN_BYPASS_KEY=your-secret-passcode</code> to your{" "}
-                    <code className="font-semibold">.env.local</code> file, restart <code className="font-semibold">npm run dev</code>, and refresh this page.
+                    Set the admin passcode in your server environment variables and redeploy (or restart your dev server) to enable this console.
                   </p>
                 </div>
               ) : (
@@ -456,7 +457,7 @@ export default function AdminDashboardPage() {
                   <div>
                     <label
                       htmlFor="admin-page-passcode"
-                      className="mb-1.5 block text-xs font-semibold text-slate-700"
+                      className="mb-1.5 block text-xs font-semibold text-slate-700 dark:text-slate-300"
                     >
                       Admin Passcode
                     </label>
@@ -468,8 +469,8 @@ export default function AdminDashboardPage() {
                       autoComplete="current-password"
                       value={passcode}
                       onChange={(e) => setPasscode(e.target.value)}
-                      placeholder="Enter ADMIN_BYPASS_KEY..."
-                      className="h-11 w-full rounded-xl border border-slate-300 bg-slate-50 px-3 text-sm text-[#0F172A] focus:bg-white"
+                      placeholder="Enter owner passcode..."
+                      className="h-11 w-full rounded-xl border border-slate-300 bg-slate-50 px-3 text-sm text-[#0F172A] focus:bg-white dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:focus:bg-slate-950"
                     />
                   </div>
                   <Button
@@ -491,14 +492,14 @@ export default function AdminDashboardPage() {
               <Card
                 className={
                   unreadCount > 0
-                    ? "border-emerald-300 bg-emerald-50/40"
-                    : "border-slate-200"
+                    ? "border-emerald-300 bg-emerald-50/40 dark:border-emerald-800/80 dark:bg-emerald-950/30"
+                    : "border-slate-200 dark:border-slate-800"
                 }
               >
                 <CardHeader className="pb-2">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <CardTitle className="flex items-center gap-2 text-sm">
-                      <Bell className="h-4 w-4 text-[#0A382C]" aria-hidden="true" />
+                      <Bell className="h-4 w-4 text-[#0A382C] dark:text-emerald-400" aria-hidden="true" />
                       <span>Student Activation Alerts</span>
                       {unreadCount > 0 && (
                         <Badge variant="default">{unreadCount} new</Badge>
@@ -530,8 +531,8 @@ export default function AdminDashboardPage() {
                       key={n.id}
                       className={`flex flex-wrap items-center justify-between gap-2 rounded-lg border px-3 py-2 text-xs ${
                         n.read
-                          ? "border-slate-200 bg-white text-slate-600"
-                          : "border-emerald-200 bg-white font-semibold text-[#0F172A]"
+                          ? "border-slate-200 bg-white text-slate-600 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-400"
+                          : "border-emerald-200 bg-white font-semibold text-[#0F172A] dark:border-emerald-800/70 dark:bg-slate-900 dark:text-slate-100"
                       }`}
                     >
                       <div className="flex flex-wrap items-center gap-2">
@@ -542,13 +543,13 @@ export default function AdminDashboardPage() {
                           />
                         )}
                         <span>{n.email}</span>
-                        <span className="text-slate-400">activated</span>
-                        <span className="font-mono font-bold text-[#0A382C]">
+                        <span className="text-slate-400 dark:text-slate-500">activated</span>
+                        <span className="font-mono font-bold text-[#0A382C] dark:text-emerald-400">
                           {n.code}
                         </span>
                         {n.label && <Badge variant="outline">{n.label}</Badge>}
                       </div>
-                      <span className="text-[11px] text-slate-500">
+                      <span className="text-[11px] text-slate-500 dark:text-slate-400">
                         {new Date(n.activatedAt).toLocaleString()}
                       </span>
                     </div>
@@ -561,40 +562,40 @@ export default function AdminDashboardPage() {
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
               <Card>
                 <CardContent className="p-4">
-                  <p className="text-xs font-semibold text-slate-500">
+                  <p className="text-xs font-semibold text-slate-500 dark:text-slate-400">
                     Active Keys
                   </p>
-                  <p className="mt-1 text-2xl font-bold text-[#0F172A]">
+                  <p className="mt-1 text-2xl font-bold text-[#0F172A] dark:text-slate-100">
                     {stats.total}
                   </p>
                 </CardContent>
               </Card>
               <Card>
                 <CardContent className="p-4">
-                  <p className="text-xs font-semibold text-slate-500">
+                  <p className="text-xs font-semibold text-slate-500 dark:text-slate-400">
                     Ready to Hand Out
                   </p>
-                  <p className="mt-1 text-2xl font-bold text-[#0A382C]">
+                  <p className="mt-1 text-2xl font-bold text-[#0A382C] dark:text-emerald-400">
                     {stats.unused}
                   </p>
                 </CardContent>
               </Card>
               <Card>
                 <CardContent className="p-4">
-                  <p className="text-xs font-semibold text-slate-500">
+                  <p className="text-xs font-semibold text-slate-500 dark:text-slate-400">
                     Activated Students
                   </p>
-                  <p className="mt-1 text-2xl font-bold text-indigo-700">
+                  <p className="mt-1 text-2xl font-bold text-indigo-700 dark:text-indigo-400">
                     {stats.bound}
                   </p>
                 </CardContent>
               </Card>
               <Card>
                 <CardContent className="p-4">
-                  <p className="text-xs font-semibold text-slate-500">
+                  <p className="text-xs font-semibold text-slate-500 dark:text-slate-400">
                     Trial Evals Used
                   </p>
-                  <p className="mt-1 text-2xl font-bold text-emerald-700">
+                  <p className="mt-1 text-2xl font-bold text-emerald-700 dark:text-emerald-400">
                     {stats.totalUsed}
                   </p>
                 </CardContent>
@@ -606,10 +607,10 @@ export default function AdminDashboardPage() {
               <Card className="lg:col-span-4">
                 <CardHeader>
                   <CardTitle className="flex items-center gap-2">
-                    <Ticket className="h-4 w-4 text-[#0A382C]" aria-hidden="true" />
+                    <Ticket className="h-4 w-4 text-[#0A382C] dark:text-emerald-400" aria-hidden="true" />
                     <span>Generate Trial Keys</span>
                   </CardTitle>
-                  <p className="text-xs text-slate-500">
+                  <p className="text-xs text-slate-500 dark:text-slate-400">
                     Each key locks to a single student email after 6-digit verification.
                   </p>
                 </CardHeader>
@@ -618,7 +619,7 @@ export default function AdminDashboardPage() {
                     <div>
                       <label
                         htmlFor="create-label"
-                        className="mb-1 block text-xs font-semibold text-slate-700"
+                        className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300"
                       >
                         Student / Group Label (optional)
                       </label>
@@ -629,7 +630,7 @@ export default function AdminDashboardPage() {
                         value={label}
                         onChange={(e) => setLabel(e.target.value)}
                         placeholder="e.g. Yacine or 3AS-Sci"
-                        className="h-10 w-full rounded-lg border border-slate-300 bg-slate-50 px-3 text-sm text-[#0F172A] focus:bg-white"
+                        className="h-10 w-full rounded-lg border border-slate-300 bg-slate-50 px-3 text-sm text-[#0F172A] focus:bg-white dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:focus:bg-slate-950"
                       />
                     </div>
 
@@ -637,7 +638,7 @@ export default function AdminDashboardPage() {
                       <div>
                         <label
                           htmlFor="create-quota"
-                          className="mb-1 block text-xs font-semibold text-slate-700"
+                          className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300"
                         >
                           Quota
                         </label>
@@ -645,7 +646,7 @@ export default function AdminDashboardPage() {
                           id="create-quota"
                           value={maxEvalOption}
                           onChange={(e) => setMaxEvalOption(e.target.value)}
-                          className="h-10 w-full rounded-lg border border-slate-300 bg-white px-2.5 text-sm font-semibold text-[#0F172A]"
+                          className="h-10 w-full rounded-lg border border-slate-300 bg-white px-2.5 text-sm font-semibold text-[#0F172A] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
                         >
                           <option value="10">10 evals</option>
                           <option value="25">25 evals</option>
@@ -658,7 +659,7 @@ export default function AdminDashboardPage() {
                       <div>
                         <label
                           htmlFor="create-days"
-                          className="mb-1 block text-xs font-semibold text-slate-700"
+                          className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300"
                         >
                           Expires In
                         </label>
@@ -666,7 +667,7 @@ export default function AdminDashboardPage() {
                           id="create-days"
                           value={daysValid}
                           onChange={(e) => setDaysValid(Number(e.target.value))}
-                          className="h-10 w-full rounded-lg border border-slate-300 bg-white px-2.5 text-sm font-semibold text-[#0F172A]"
+                          className="h-10 w-full rounded-lg border border-slate-300 bg-white px-2.5 text-sm font-semibold text-[#0F172A] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
                         >
                           <option value={7}>7 days</option>
                           <option value={14}>14 days</option>
@@ -679,7 +680,7 @@ export default function AdminDashboardPage() {
                     <div>
                       <label
                         htmlFor="create-count"
-                        className="mb-1 block text-xs font-semibold text-slate-700"
+                        className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300"
                       >
                         How Many Keys?
                       </label>
@@ -687,7 +688,7 @@ export default function AdminDashboardPage() {
                         id="create-count"
                         value={count}
                         onChange={(e) => setCount(Number(e.target.value))}
-                        className="h-10 w-full rounded-lg border border-slate-300 bg-white px-2.5 text-sm font-semibold text-[#0F172A]"
+                        className="h-10 w-full rounded-lg border border-slate-300 bg-white px-2.5 text-sm font-semibold text-[#0F172A] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
                       >
                         <option value={1}>1 key (Single student)</option>
                         <option value={5}>5 keys (Small group)</option>
@@ -701,7 +702,7 @@ export default function AdminDashboardPage() {
                         <div>
                           <label
                             htmlFor="create-student-email"
-                            className="mb-1 block text-xs font-semibold text-slate-700"
+                            className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300"
                           >
                             Student Email (optional — locks &amp; invites)
                           </label>
@@ -712,15 +713,15 @@ export default function AdminDashboardPage() {
                             value={studentEmail}
                             onChange={(e) => setStudentEmail(e.target.value)}
                             placeholder="student@gmail.com"
-                            className="h-10 w-full rounded-lg border border-slate-300 bg-slate-50 px-3 text-sm text-[#0F172A] focus:bg-white"
+                            className="h-10 w-full rounded-lg border border-slate-300 bg-slate-50 px-3 text-sm text-[#0F172A] focus:bg-white dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:focus:bg-slate-950"
                           />
                           {studentEmail.trim() && (
-                            <label className="mt-2 flex items-center gap-2 text-xs text-slate-600 cursor-pointer">
+                            <label className="mt-2 flex items-center gap-2 text-xs text-slate-600 cursor-pointer dark:text-slate-300">
                               <input
                                 type="checkbox"
                                 checked={sendEmail}
                                 onChange={(e) => setSendEmail(e.target.checked)}
-                                className="h-4 w-4 accent-[#0A382C]"
+                                className="h-4 w-4 accent-[#0A382C] dark:accent-emerald-500"
                               />
                               <span>Email key &amp; activation link right away</span>
                             </label>
@@ -730,7 +731,7 @@ export default function AdminDashboardPage() {
                         <div>
                           <label
                             htmlFor="create-custom-code"
-                            className="mb-1 block text-xs font-semibold text-slate-700"
+                            className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300"
                           >
                             Custom Key (optional)
                           </label>
@@ -745,7 +746,7 @@ export default function AdminDashboardPage() {
                               )
                             }
                             placeholder="Leave blank for auto (e.g. BAC-7K9M)"
-                            className="h-10 w-full rounded-lg border border-slate-300 bg-slate-50 px-3 font-mono text-sm font-semibold uppercase text-[#0F172A] focus:bg-white"
+                            className="h-10 w-full rounded-lg border border-slate-300 bg-slate-50 px-3 font-mono text-sm font-semibold uppercase text-[#0F172A] focus:bg-white dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:focus:bg-slate-950"
                           />
                         </div>
                       </>
@@ -769,9 +770,9 @@ export default function AdminDashboardPage() {
                   </form>
 
                   {lastCreatedBatch.length > 0 && (
-                    <div className="space-y-2 rounded-xl border border-emerald-200 bg-emerald-50/70 p-3.5">
+                    <div className="space-y-2 rounded-xl border border-emerald-200 bg-emerald-50/70 p-3.5 dark:border-emerald-800/70 dark:bg-emerald-950/40">
                       <div className="flex items-center justify-between gap-2">
-                        <span className="inline-flex items-center gap-1 text-xs font-bold text-emerald-900">
+                        <span className="inline-flex items-center gap-1 text-xs font-bold text-emerald-900 dark:text-emerald-300">
                           <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
                           Just Created ({lastCreatedBatch.length})
                         </span>
@@ -785,7 +786,7 @@ export default function AdminDashboardPage() {
                               "Copied all new invite links!"
                             )
                           }
-                          className="text-xs font-bold text-[#0A382C] hover:underline cursor-pointer"
+                          className="text-xs font-bold text-[#0A382C] hover:underline cursor-pointer dark:text-emerald-400"
                         >
                           Copy All Links
                         </button>
@@ -794,9 +795,9 @@ export default function AdminDashboardPage() {
                         {lastCreatedBatch.map((t) => (
                           <div
                             key={t.code}
-                            className="flex items-center justify-between rounded-lg bg-white px-2.5 py-1.5 text-xs border border-emerald-200"
+                            className="flex items-center justify-between rounded-lg border border-emerald-200 bg-white px-2.5 py-1.5 text-xs dark:border-emerald-800/60 dark:bg-slate-900"
                           >
-                            <span className="font-bold text-[#0F172A]">
+                            <span className="font-bold text-[#0F172A] dark:text-slate-100">
                               {t.code}
                             </span>
                             <button
@@ -807,7 +808,7 @@ export default function AdminDashboardPage() {
                                   `Copied ready-to-send invite for ${t.code}`
                                 )
                               }
-                              className="inline-flex items-center gap-1 font-semibold text-emerald-700 hover:underline cursor-pointer"
+                              className="inline-flex items-center gap-1 font-semibold text-emerald-700 hover:underline cursor-pointer dark:text-emerald-400"
                             >
                               <MessageSquareShare className="h-3 w-3" aria-hidden="true" />
                               Copy Invite
@@ -822,7 +823,7 @@ export default function AdminDashboardPage() {
 
               {/* Right: Trial Keys List */}
               <Card className="lg:col-span-8">
-                <CardHeader className="border-b border-slate-100 pb-3">
+                <CardHeader className="border-b border-slate-100 pb-3 dark:border-slate-800">
                   <div className="flex flex-wrap items-center justify-between gap-3">
                     <CardTitle>All Trial Keys ({filteredTrials.length})</CardTitle>
                     <Button
@@ -842,7 +843,7 @@ export default function AdminDashboardPage() {
                   <div className="mt-3 flex flex-wrap items-center gap-2">
                     <div className="relative flex-1 min-w-[180px]">
                       <Search
-                        className="pointer-events-none absolute top-1/2 left-3 h-3.5 w-3.5 -translate-y-1/2 text-slate-400"
+                        className="pointer-events-none absolute top-1/2 left-3 h-3.5 w-3.5 -translate-y-1/2 text-slate-400 dark:text-slate-500"
                         aria-hidden="true"
                       />
                       <input
@@ -851,14 +852,14 @@ export default function AdminDashboardPage() {
                         onChange={(e) => setSearchQuery(e.target.value)}
                         placeholder="Search by key, label, or student email..."
                         aria-label="Search trial keys"
-                        className="h-9 w-full rounded-lg border border-slate-200 bg-slate-50 pr-3 pl-8 text-xs text-[#0F172A] focus:bg-white"
+                        className="h-9 w-full rounded-lg border border-slate-200 bg-slate-50 pr-3 pl-8 text-xs text-[#0F172A] focus:bg-white dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:focus:bg-slate-950"
                       />
                     </div>
 
                     <div
                       role="group"
                       aria-label="Filter keys by status"
-                      className="inline-flex rounded-lg border border-slate-200 bg-slate-50 p-0.5 text-xs font-semibold"
+                      className="inline-flex rounded-lg border border-slate-200 bg-slate-50 p-0.5 text-xs font-semibold dark:border-slate-700 dark:bg-slate-800"
                     >
                       {(["all", "unused", "bound"] as const).map((tab) => (
                         <button
@@ -868,8 +869,8 @@ export default function AdminDashboardPage() {
                           onClick={() => setStatusFilter(tab)}
                           className={`rounded-md px-2.5 py-1 capitalize transition-colors cursor-pointer ${
                             statusFilter === tab
-                              ? "bg-white text-[#0A382C] shadow-2xs"
-                              : "text-slate-600 hover:text-slate-900"
+                              ? "bg-white text-[#0A382C] shadow-2xs dark:bg-slate-900 dark:text-emerald-400"
+                              : "text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-slate-100"
                           }`}
                         >
                           {tab === "bound" ? "Activated" : tab}
@@ -881,23 +882,23 @@ export default function AdminDashboardPage() {
 
                 <CardContent className="p-0">
                   {isLoadingTrials && trials.length === 0 ? (
-                    <p className="p-6 text-center text-sm text-slate-500">
+                    <p className="p-6 text-center text-sm text-slate-500 dark:text-slate-400">
                       Loading trial keys...
                     </p>
                   ) : filteredTrials.length === 0 ? (
-                    <p className="p-8 text-center text-sm text-slate-500">
+                    <p className="p-8 text-center text-sm text-slate-500 dark:text-slate-400">
                       No trial keys match your filter.
                     </p>
                   ) : (
-                    <div className="divide-y divide-slate-100">
+                    <div className="divide-y divide-slate-100 dark:divide-slate-800">
                       {filteredTrials.map((t) => (
                         <div
                           key={t.code}
-                          className="flex flex-wrap items-center justify-between gap-3 px-4 py-3.5 sm:px-5 hover:bg-slate-50/60"
+                          className="flex flex-wrap items-center justify-between gap-3 px-4 py-3.5 sm:px-5 hover:bg-slate-50/60 dark:hover:bg-slate-800/40"
                         >
                           <div className="min-w-0 space-y-1">
                             <div className="flex flex-wrap items-center gap-2">
-                              <span className="font-mono text-sm font-bold text-[#0F172A]">
+                              <span className="font-mono text-sm font-bold text-[#0F172A] dark:text-slate-100">
                                 {t.code}
                               </span>
                               {t.label && (
@@ -915,9 +916,9 @@ export default function AdminDashboardPage() {
                                 <Badge variant="emerald">Unused</Badge>
                               )}
                             </div>
-                            <p className="text-xs text-slate-500">
+                            <p className="text-xs text-slate-500 dark:text-slate-400">
                               Usage:{" "}
-                              <span className="font-semibold text-slate-700">
+                              <span className="font-semibold text-slate-700 dark:text-slate-200">
                                 {t.usedEvaluations} /{" "}
                                 {t.maxEvaluations === null
                                   ? "Unlimited"
@@ -983,7 +984,7 @@ export default function AdminDashboardPage() {
                               size="sm"
                               onClick={() => void handleRevoke(t.code)}
                               aria-label={`Revoke ${t.code}`}
-                              className="text-rose-600 hover:bg-rose-50 hover:text-rose-700"
+                              className="text-rose-600 hover:bg-rose-50 hover:text-rose-700 dark:text-rose-400 dark:hover:bg-rose-950/50 dark:hover:text-rose-300"
                             >
                               <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                             </Button>
@@ -1003,18 +1004,18 @@ export default function AdminDashboardPage() {
         ref={editDialogRef}
         aria-labelledby="edit-trial-title"
         {...({ closedby: "any" } as Record<string, string>)}
-        className="m-auto w-[min(94vw,30rem)] rounded-2xl border border-slate-200 bg-white p-0 shadow-xl"
+        className="m-auto w-[min(94vw,30rem)] rounded-2xl border border-slate-200 bg-white p-0 shadow-xl dark:border-slate-700 dark:bg-slate-900"
       >
         <form onSubmit={handleSaveEdit} className="p-5 sm:p-6">
           <div className="flex items-start justify-between gap-3">
             <div>
               <h1
                 id="edit-trial-title"
-                className="text-base font-bold text-[#0F172A]"
+                className="text-base font-bold text-[#0F172A] dark:text-slate-100"
               >
                 Modify Student / Trial Info
               </h1>
-              <p className="mt-0.5 font-mono text-xs font-semibold text-[#0A382C]">
+              <p className="mt-0.5 font-mono text-xs font-semibold text-[#0A382C] dark:text-emerald-400">
                 {editingTrial?.code}
               </p>
             </div>
@@ -1022,7 +1023,7 @@ export default function AdminDashboardPage() {
               type="button"
               onClick={() => editDialogRef.current?.close()}
               aria-label="Close modal"
-              className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 hover:text-slate-900 cursor-pointer"
+              className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 hover:text-slate-900 cursor-pointer dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-100"
             >
               <X className="h-4 w-4" aria-hidden="true" />
             </button>
@@ -1032,7 +1033,7 @@ export default function AdminDashboardPage() {
             <div>
               <label
                 htmlFor="edit-student-label"
-                className="mb-1 block text-xs font-semibold text-slate-700"
+                className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300"
               >
                 Student / Group Label
               </label>
@@ -1044,14 +1045,14 @@ export default function AdminDashboardPage() {
                 value={editLabel}
                 onChange={(e) => setEditLabel(e.target.value)}
                 placeholder="e.g. Yacine or 3AS-Sci"
-                className="h-10 w-full rounded-lg border border-slate-300 bg-slate-50 px-3 text-sm text-[#0F172A] focus:bg-white"
+                className="h-10 w-full rounded-lg border border-slate-300 bg-slate-50 px-3 text-sm text-[#0F172A] focus:bg-white dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:focus:bg-slate-950"
               />
             </div>
 
             <div>
               <label
                 htmlFor="edit-student-email"
-                className="mb-1 block text-xs font-semibold text-slate-700"
+                className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300"
               >
                 Student Email (leave blank to unbind)
               </label>
@@ -1062,7 +1063,7 @@ export default function AdminDashboardPage() {
                 value={editEmail}
                 onChange={(e) => setEditEmail(e.target.value)}
                 placeholder="student@gmail.com"
-                className="h-10 w-full rounded-lg border border-slate-300 bg-slate-50 px-3 text-sm text-[#0F172A] focus:bg-white"
+                className="h-10 w-full rounded-lg border border-slate-300 bg-slate-50 px-3 text-sm text-[#0F172A] focus:bg-white dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:focus:bg-slate-950"
               />
             </div>
 
@@ -1070,7 +1071,7 @@ export default function AdminDashboardPage() {
               <div>
                 <label
                   htmlFor="edit-quota"
-                  className="mb-1 block text-xs font-semibold text-slate-700"
+                  className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300"
                 >
                   Evaluations Quota
                 </label>
@@ -1086,7 +1087,7 @@ export default function AdminDashboardPage() {
                       setEditQuota(e.target.value);
                     }
                   }}
-                  className="h-10 w-full rounded-lg border border-slate-300 bg-white px-2.5 text-sm font-semibold text-[#0F172A]"
+                  className="h-10 w-full rounded-lg border border-slate-300 bg-white px-2.5 text-sm font-semibold text-[#0F172A] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
                 >
                   <option value="10">10 evals</option>
                   <option value="25">25 evals</option>
@@ -1102,7 +1103,7 @@ export default function AdminDashboardPage() {
               <div>
                 <label
                   htmlFor="edit-expiry"
-                  className="mb-1 block text-xs font-semibold text-slate-700"
+                  className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300"
                 >
                   Expiration Date
                 </label>
@@ -1112,13 +1113,13 @@ export default function AdminDashboardPage() {
                   required
                   value={editExpiryDate}
                   onChange={(e) => setEditExpiryDate(e.target.value)}
-                  className="h-10 w-full rounded-lg border border-slate-300 bg-slate-50 px-2.5 text-sm text-[#0F172A] focus:bg-white"
+                  className="h-10 w-full rounded-lg border border-slate-300 bg-slate-50 px-2.5 text-sm text-[#0F172A] focus:bg-white dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:focus:bg-slate-950"
                 />
               </div>
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
-              <span className="text-[11px] font-semibold text-slate-500">
+              <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
                 Quick extend:
               </span>
               {[7, 14, 30].map((d) => (
@@ -1126,19 +1127,19 @@ export default function AdminDashboardPage() {
                   key={d}
                   type="button"
                   onClick={() => extendEditExpiry(d)}
-                  className="rounded-md border border-slate-200 bg-slate-50 px-2 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-100 cursor-pointer"
+                  className="rounded-md border border-slate-200 bg-slate-50 px-2 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-100 cursor-pointer dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
                 >
                   +{d} days
                 </button>
               ))}
             </div>
 
-            <label className="flex items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-700 cursor-pointer">
+            <label className="flex items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-700 cursor-pointer dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200">
               <input
                 type="checkbox"
                 checked={editResetUsage}
                 onChange={(e) => setEditResetUsage(e.target.checked)}
-                className="h-4 w-4 accent-[#0A382C]"
+                className="h-4 w-4 accent-[#0A382C] dark:accent-emerald-500"
               />
               <span>
                 Reset used count to 0 (currently{" "}
