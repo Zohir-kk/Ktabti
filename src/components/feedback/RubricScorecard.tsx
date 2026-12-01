@@ -1,0 +1,228 @@
+"use client";
+
+import { Award, Loader2, RefreshCw, Target, ThumbsUp, TrendingUp } from "lucide-react";
+import {
+  BRANCH_RUBRIC_CONFIG,
+  type EssayEvaluation,
+  type StudyBranch,
+} from "@/schemas/evaluation";
+import { roundToQuarter } from "@/lib/utils";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { DarjaText } from "@/components/feedback/DarjaText";
+
+interface RubricScorecardProps {
+  studyBranch: StudyBranch;
+  scores: EssayEvaluation["scores"] | null;
+  previousScores?: EssayEvaluation["scores"] | null;
+  overallFeedback?: {
+    strength?: string;
+    primaryFocus?: string;
+    darjaCoachNote?: string;
+  };
+  showDarja: boolean;
+  isLoading: boolean;
+  isStale: boolean;
+  draftEditedSinceEval?: boolean;
+  appliedFixesCount?: number;
+  onReevaluate?: () => void;
+}
+
+export function RubricScorecard({
+  studyBranch,
+  scores,
+  previousScores,
+  overallFeedback,
+  showDarja,
+  isLoading,
+  isStale,
+  draftEditedSinceEval = false,
+  appliedFixesCount = 0,
+  onReevaluate,
+}: RubricScorecardProps) {
+  const cfg = BRANCH_RUBRIC_CONFIG[studyBranch];
+  const totalDelta =
+    scores && previousScores
+      ? roundToQuarter(scores.total - previousScores.total)
+      : null;
+
+  const criteria = [
+    {
+      id: "relevance",
+      label: "Relevance & Format",
+      value: scores?.relevance ?? 0,
+      max: cfg.maxRelevance,
+    },
+    {
+      id: "coherence",
+      label: "Coherence & Linkers",
+      value: scores?.coherence ?? 0,
+      max: cfg.maxCoherence,
+    },
+    {
+      id: "language",
+      label: "Language & Grammar",
+      value: scores?.language ?? 0,
+      max: cfg.maxLanguage,
+    },
+    {
+      id: "vocabulary",
+      label: "Vocabulary & Lexis",
+      value: scores?.vocabulary ?? 0,
+      max: cfg.maxVocabulary,
+    },
+  ];
+
+  return (
+    <Card>
+      <CardHeader className="pb-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <CardTitle className="flex items-center gap-2">
+            <Award className="h-4 w-4 text-[#0A382C]" aria-hidden="true" />
+            <span>Official Rubric Scorecard</span>
+          </CardTitle>
+
+          <div className="flex items-center gap-2">
+            {isLoading && (
+              <span
+                role="status"
+                aria-live="polite"
+                className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0A382C]"
+              >
+                <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+                <span>Grading...</span>
+              </span>
+            )}
+            {isStale && (
+              <Badge variant="amber">Stream changed — Re-evaluate</Badge>
+            )}
+          </div>
+        </div>
+      </CardHeader>
+
+      <CardContent className="space-y-4">
+        <div className="flex items-baseline justify-between rounded-xl border border-slate-200 bg-slate-50/80 px-4 py-3">
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+              Estimated Exam Score
+            </p>
+            <p className="text-xs text-slate-500">{cfg.label}</p>
+          </div>
+          <div className="flex items-center gap-2.5">
+            {totalDelta !== null && totalDelta !== 0 && (
+              <span
+                className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-bold ${
+                  totalDelta > 0
+                    ? "bg-[#10B981]/15 text-[#065F46]"
+                    : "bg-rose-100 text-rose-800"
+                }`}
+              >
+                <TrendingUp className="h-3 w-3" aria-hidden="true" />
+                {totalDelta > 0 ? `+${totalDelta.toFixed(2)}` : totalDelta.toFixed(2)}
+              </span>
+            )}
+            <div className="text-right">
+              <span className="text-2xl font-bold text-[#0F172A]">
+                {scores ? scores.total.toFixed(2) : "—"}
+              </span>
+              <span className="text-sm font-semibold text-slate-500">
+                {" "}
+                / {cfg.maxTotal}.00
+              </span>
+            </div>
+          </div>
+        </div>
+
+        {draftEditedSinceEval && !isLoading && onReevaluate && (
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-emerald-200 bg-emerald-50/80 px-3.5 py-2.5 text-xs">
+            <p className="font-semibold text-[#0A382C]">
+              {appliedFixesCount > 0
+                ? `${appliedFixesCount} ${appliedFixesCount === 1 ? "upgrade" : "upgrades"} applied — re-evaluate to update your mark.`
+                : "Draft edited — re-evaluate to update your mark."}
+            </p>
+            <Button size="sm" onClick={onReevaluate}>
+              <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Update Mark</span>
+            </Button>
+          </div>
+        )}
+
+        <div className="grid gap-3 sm:grid-cols-2">
+          {criteria.map((c) => {
+            const progressId = `rubric-${c.id}`;
+            return (
+              <div key={c.id} className="space-y-1">
+                <div className="flex items-center justify-between text-xs">
+                  <label
+                    htmlFor={progressId}
+                    className="font-semibold text-slate-700"
+                  >
+                    {c.label}
+                  </label>
+                  <span className="font-bold text-[#0F172A]">
+                    {scores ? c.value.toFixed(2) : "0.00"} / {c.max.toFixed(1)}
+                  </span>
+                </div>
+                <progress
+                  id={progressId}
+                  className="rubric-progress"
+                  value={scores ? c.value : 0}
+                  max={c.max}
+                />
+              </div>
+            );
+          })}
+        </div>
+
+        {(overallFeedback?.strength ||
+          overallFeedback?.primaryFocus ||
+          overallFeedback?.darjaCoachNote) && (
+          <div className="space-y-2.5 border-t border-slate-100 pt-3">
+            {overallFeedback.strength && (
+              <div className="flex items-start gap-2 rounded-lg bg-emerald-50/70 p-2.5 text-xs text-emerald-950">
+                <ThumbsUp
+                  className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-700"
+                  aria-hidden="true"
+                />
+                <p>
+                  <span className="font-bold">Strength: </span>
+                  {overallFeedback.strength}
+                </p>
+              </div>
+            )}
+
+            {overallFeedback.primaryFocus && (
+              <div className="flex items-start gap-2 rounded-lg bg-amber-50/80 p-2.5 text-xs text-amber-950">
+                <Target
+                  className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-700"
+                  aria-hidden="true"
+                />
+                <p>
+                  <span className="font-bold">Next Focus: </span>
+                  {overallFeedback.primaryFocus}
+                </p>
+              </div>
+            )}
+
+            {showDarja && overallFeedback.darjaCoachNote && (
+              <div className="rounded-lg border border-emerald-200 bg-[#0A382C]/[0.04] p-3">
+                <p
+                  dir="rtl"
+                  lang="ar"
+                  className="mb-1 text-[11px] font-bold text-[#0A382C]"
+                >
+                  نصيحة الأستاذ (بالدارجة):
+                </p>
+                <DarjaText
+                  text={overallFeedback.darjaCoachNote}
+                  className="text-sm leading-relaxed text-[#0F172A]"
+                />
+              </div>
+            )}
+          </div>
+        )}
+      </CardContent>
+    </Card>
+  );
+}

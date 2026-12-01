@@ -1,0 +1,233 @@
+"use client";
+
+import { useEffect, useRef } from "react";
+import { ArrowRight, CheckCircle2, Copy, EyeOff, RotateCcw } from "lucide-react";
+import { toast } from "sonner";
+import type { IssueType } from "@/schemas/evaluation";
+import {
+  cn,
+  findPhraseRange,
+  ISSUE_TYPE_STYLES,
+  normalizeIssueType,
+} from "@/lib/utils";
+import { Badge } from "@/components/ui/badge";
+import { Card, CardContent } from "@/components/ui/card";
+import { DarjaText } from "@/components/feedback/DarjaText";
+
+interface UpgradeCardProps {
+  index: number;
+  upgrade: {
+    originalPhrase?: string;
+    issueType?: IssueType;
+    upgradedOptions?: Array<string | undefined>;
+    whyInEnglish?: string;
+    whyInDarja?: string;
+  };
+  draftText: string;
+  isResolved: boolean;
+  isIgnored: boolean;
+  isActive: boolean;
+  showDarja: boolean;
+  onFocusCard: (index: number) => void;
+  onApplyUpgrade: (
+    index: number,
+    originalPhrase: string,
+    chosenOption: string
+  ) => void;
+  onIgnoreUpgrade: (index: number, originalPhrase?: string) => void;
+  onRestoreUpgrade: (index: number, originalPhrase?: string) => void;
+}
+
+export function UpgradeCard({
+  index,
+  upgrade,
+  draftText,
+  isResolved,
+  isIgnored,
+  isActive,
+  showDarja,
+  onFocusCard,
+  onApplyUpgrade,
+  onIgnoreUpgrade,
+  onRestoreUpgrade,
+}: UpgradeCardProps) {
+  const cardRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (isActive && cardRef.current) {
+      cardRef.current.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+  }, [isActive]);
+
+  const issueType: IssueType = normalizeIssueType(upgrade.issueType);
+  const style = ISSUE_TYPE_STYLES[issueType];
+  const originalPhrase = upgrade.originalPhrase?.trim() || "";
+  const options = (upgrade.upgradedOptions || []).filter(
+    (opt): opt is string => typeof opt === "string" && opt.trim().length > 0
+  );
+
+  const canMatchInDraft = Boolean(
+    originalPhrase && findPhraseRange(draftText, originalPhrase)
+  );
+
+  const badgeVariant =
+    issueType === "grammar"
+      ? "rose"
+      : issueType === "coherence"
+        ? "indigo"
+        : issueType === "spelling"
+          ? "orange"
+          : issueType === "punctuation"
+            ? "sky"
+            : "amber";
+
+  const handleCopyFallback = async (option: string) => {
+    try {
+      await navigator.clipboard.writeText(option);
+      toast.success("Copied replacement to clipboard.");
+    } catch {
+      toast.error("Could not copy replacement.");
+    }
+  };
+
+  if (isIgnored && !isResolved) {
+    return (
+      <Card
+        ref={cardRef}
+        className="border-slate-200 bg-slate-50/75 opacity-80 transition-all"
+      >
+        <CardContent className="flex items-center justify-between gap-3 px-4 py-3">
+          <div className="min-w-0 space-y-0.5">
+            <div className="flex items-center gap-2">
+              <Badge variant={badgeVariant}>{style.label}</Badge>
+              <span className="text-[11px] font-semibold text-slate-500">
+                Ignored
+              </span>
+            </div>
+            {originalPhrase && (
+              <p className="truncate text-xs text-slate-500">
+                “{originalPhrase}”
+              </p>
+            )}
+          </div>
+          <button
+            type="button"
+            onClick={() => onRestoreUpgrade(index, originalPhrase)}
+            className="inline-flex shrink-0 items-center gap-1 rounded-md border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100 cursor-pointer"
+          >
+            <RotateCcw className="h-3 w-3" aria-hidden="true" />
+            <span>Restore</span>
+          </button>
+        </CardContent>
+      </Card>
+    );
+  }
+
+  return (
+    <Card
+      ref={cardRef}
+      onClick={() => onFocusCard(index)}
+      className={cn(
+        "transition-all",
+        isResolved && "border-emerald-200 bg-emerald-50/35 opacity-85",
+        isActive && !isResolved && `ring-2 ${style.ring} shadow-sm`
+      )}
+    >
+      <CardContent className="space-y-3 p-4">
+        <div className="flex items-center justify-between gap-2">
+          <Badge variant={badgeVariant}>{style.label}</Badge>
+          {isResolved ? (
+            <span className="inline-flex items-center gap-1 text-xs font-bold text-emerald-700">
+              <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
+              Applied
+            </span>
+          ) : (
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                onIgnoreUpgrade(index, originalPhrase);
+              }}
+              aria-label={`Ignore suggestion for ${originalPhrase || "this phrase"}`}
+              className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-semibold text-slate-500 hover:bg-slate-100 hover:text-slate-800 cursor-pointer"
+            >
+              <EyeOff className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Ignore</span>
+            </button>
+          )}
+        </div>
+
+        {originalPhrase && (
+          <div className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs">
+            <span className="font-semibold text-slate-500">Original: </span>
+            <span
+              className={cn(
+                "font-semibold",
+                isResolved
+                  ? "line-through text-slate-400"
+                  : "text-slate-900"
+              )}
+            >
+              “{originalPhrase}”
+            </span>
+          </div>
+        )}
+
+        {options.length > 0 && !isResolved && (
+          <div className="space-y-1.5">
+            <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">
+              {canMatchInDraft
+                ? "Click an upgrade to apply"
+                : "Phrase edited manually — click to copy"}
+            </p>
+            <div className="flex flex-col gap-1.5">
+              {options.map((opt, optIdx) => (
+                <button
+                  key={optIdx}
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    if (canMatchInDraft && originalPhrase) {
+                      onApplyUpgrade(index, originalPhrase, opt);
+                    } else {
+                      handleCopyFallback(opt);
+                    }
+                  }}
+                  className="group flex items-center justify-between gap-2 rounded-lg border border-emerald-200 bg-white px-3 py-2 text-left text-xs font-semibold text-[#0A382C] transition-colors hover:border-[#0A382C] hover:bg-emerald-50 cursor-pointer"
+                >
+                  <span className="leading-snug">{opt}</span>
+                  {canMatchInDraft ? (
+                    <span className="inline-flex shrink-0 items-center gap-1 text-[11px] font-bold text-emerald-700 group-hover:translate-x-0.5 transition-transform">
+                      Apply
+                      <ArrowRight className="h-3 w-3" aria-hidden="true" />
+                    </span>
+                  ) : (
+                    <Copy
+                      className="h-3.5 w-3.5 shrink-0 text-slate-400 group-hover:text-[#0A382C]"
+                      aria-hidden="true"
+                    />
+                  )}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {upgrade.whyInEnglish && (
+          <p className="text-xs leading-relaxed text-slate-700">
+            {upgrade.whyInEnglish}
+          </p>
+        )}
+
+        {showDarja && upgrade.whyInDarja && (
+          <div className="rounded-lg bg-slate-50 px-3 py-2 border border-slate-100">
+            <DarjaText
+              text={upgrade.whyInDarja}
+              className="text-[13px] leading-relaxed text-slate-800"
+            />
+          </div>
+        )}
+      </CardContent>
+    </Card>
+  );
+}

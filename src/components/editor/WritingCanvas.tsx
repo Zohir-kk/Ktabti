@@ -1,0 +1,280 @@
+"use client";
+
+import { useCallback, useEffect } from "react";
+import {
+  Eye,
+  Loader2,
+  PenLine,
+  RotateCcw,
+  Sparkles,
+  Square,
+  Wand2,
+} from "lucide-react";
+import {
+  BRANCH_RUBRIC_CONFIG,
+  type IssueType,
+  type StudyBranch,
+  type StudyYear,
+} from "@/schemas/evaluation";
+import { countSentences, countWords } from "@/lib/utils";
+import { usePhotoTranscribe } from "@/hooks/usePhotoTranscribe";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader } from "@/components/ui/card";
+import { PhotoUploadButton } from "@/components/editor/PhotoUploadButton";
+import { InteractiveText } from "@/components/editor/InteractiveText";
+
+interface WritingCanvasProps {
+  studyYear: StudyYear;
+  studyBranch: StudyBranch;
+  draftText: string;
+  onDraftChange: (text: string) => void;
+  editorMode: "edit" | "review";
+  onModeChange: (mode: "edit" | "review") => void;
+  sampleDraft?: string;
+  upgrades:
+    | Array<{ originalPhrase?: string; issueType?: IssueType } | undefined>
+    | undefined;
+  resolvedIndices: Set<number>;
+  activeUpgradeIndex: number | null;
+  onSelectUpgrade: (index: number) => void;
+  hasEvaluation: boolean;
+  isLoading: boolean;
+  onEvaluate: () => void;
+  onStop: () => void;
+  onClearDraft: () => void;
+}
+
+function getClipboardImageFile(clipboardData: DataTransfer | null): File | null {
+  if (!clipboardData) return null;
+
+  for (const item of Array.from(clipboardData.items || [])) {
+    if (item.kind === "file" && item.type.startsWith("image/")) {
+      const file = item.getAsFile();
+      if (file) return file;
+    }
+  }
+
+  for (const file of Array.from(clipboardData.files || [])) {
+    if (file.type.startsWith("image/")) {
+      return file;
+    }
+  }
+
+  return null;
+}
+
+export function WritingCanvas({
+  studyYear,
+  studyBranch,
+  draftText,
+  onDraftChange,
+  editorMode,
+  onModeChange,
+  sampleDraft,
+  upgrades,
+  resolvedIndices,
+  activeUpgradeIndex,
+  onSelectUpgrade,
+  hasEvaluation,
+  isLoading,
+  onEvaluate,
+  onStop,
+  onClearDraft,
+}: WritingCanvasProps) {
+  const handleTranscribed = useCallback(
+    (text: string) => {
+      onDraftChange(text);
+      onModeChange("edit");
+    },
+    [onDraftChange, onModeChange]
+  );
+
+  const { isTranscribing, transcribeFile } =
+    usePhotoTranscribe(handleTranscribed);
+
+  useEffect(() => {
+    const handleWindowPaste = (e: ClipboardEvent) => {
+      if (isLoading || isTranscribing) return;
+      if (document.querySelector("dialog[open]")) return;
+
+      const imageFile = getClipboardImageFile(e.clipboardData);
+      if (!imageFile) return;
+
+      e.preventDefault();
+      void transcribeFile(imageFile);
+    };
+
+    window.addEventListener("paste", handleWindowPaste);
+    return () => window.removeEventListener("paste", handleWindowPaste);
+  }, [isLoading, isTranscribing, transcribeFile]);
+
+  const words = countWords(draftText);
+  const sentences = countSentences(draftText);
+  const [minTarget, maxTarget] =
+    BRANCH_RUBRIC_CONFIG[studyBranch].targetWordsByYear[studyYear];
+
+  const isInRange = words >= minTarget && words <= maxTarget;
+  const wordBadgeStyle =
+    words === 0
+      ? "text-slate-500"
+      : isInRange
+        ? "text-emerald-700 font-semibold"
+        : words < minTarget
+          ? "text-amber-700 font-semibold"
+          : "text-indigo-700 font-semibold";
+
+  return (
+    <Card className="overflow-hidden">
+      <CardHeader className="border-b border-slate-100 bg-slate-50/60 pb-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div
+            role="group"
+            aria-label="Editor view mode"
+            className="inline-flex rounded-lg border border-slate-200 bg-white p-0.5"
+          >
+            <button
+              type="button"
+              aria-pressed={editorMode === "edit"}
+              onClick={() => onModeChange("edit")}
+              className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
+                editorMode === "edit"
+                  ? "bg-[#0A382C] text-white"
+                  : "text-slate-600 hover:text-slate-900"
+              }`}
+            >
+              <PenLine className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Write / Edit</span>
+            </button>
+            <button
+              type="button"
+              aria-pressed={editorMode === "review"}
+              disabled={!hasEvaluation}
+              onClick={() => onModeChange("review")}
+              className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer disabled:cursor-not-allowed disabled:opacity-45 ${
+                editorMode === "review"
+                  ? "bg-[#0A382C] text-white"
+                  : "text-slate-600 hover:text-slate-900"
+              }`}
+            >
+              <Eye className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Review Highlights</span>
+            </button>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            {sampleDraft && (
+              <Button
+                variant="outline"
+                size="sm"
+                disabled={isLoading || isTranscribing}
+                onClick={() => {
+                  onDraftChange(sampleDraft);
+                  onModeChange("edit");
+                }}
+              >
+                <Wand2 className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Load Sample Draft</span>
+              </Button>
+            )}
+
+            <PhotoUploadButton
+              disabled={isLoading}
+              isTranscribing={isTranscribing}
+              onSelectFile={(file) => void transcribeFile(file)}
+            />
+
+            {draftText.length > 0 && (
+              <Button
+                variant="ghost"
+                size="sm"
+                disabled={isLoading || isTranscribing}
+                onClick={onClearDraft}
+                aria-label="Clear essay draft"
+              >
+                <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Clear</span>
+              </Button>
+            )}
+          </div>
+        </div>
+      </CardHeader>
+
+      <CardContent className="p-4 sm:p-5">
+        {isTranscribing && (
+          <div
+            role="status"
+            aria-live="polite"
+            className="mb-3 flex items-center gap-2 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-semibold text-[#0A382C]"
+          >
+            <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+            <span>Reading handwritten or printed text from your image...</span>
+          </div>
+        )}
+
+        {editorMode === "edit" ? (
+          <div>
+            <label
+              htmlFor="essay-draft-textarea"
+              className="mb-1.5 block text-xs font-semibold text-slate-600"
+            >
+              Your Essay Draft (type, upload a photo, or press Ctrl+V to paste
+              an image)
+            </label>
+            <textarea
+              id="essay-draft-textarea"
+              name="essayText"
+              rows={12}
+              maxLength={4000}
+              disabled={isTranscribing}
+              value={draftText}
+              onChange={(e) => onDraftChange(e.target.value)}
+              placeholder="Start writing your Written Expression here, or paste (Ctrl+V) a screenshot/photo of your essay..."
+              className="min-h-[260px] w-full resize-y rounded-xl border border-slate-200 bg-white p-3.5 text-[15px] leading-7 text-[#0F172A] placeholder:text-slate-400 disabled:bg-slate-50 disabled:opacity-70"
+            />
+          </div>
+        ) : (
+          <InteractiveText
+            text={draftText}
+            upgrades={upgrades}
+            resolvedIndices={resolvedIndices}
+            activeIndex={activeUpgradeIndex}
+            onSelectUpgrade={onSelectUpgrade}
+          />
+        )}
+
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-3">
+          <div className="flex flex-wrap items-center gap-3 text-xs">
+            <span className={wordBadgeStyle}>
+              {words} {words === 1 ? "word" : "words"} (Target: {minTarget}–
+              {maxTarget})
+            </span>
+            <span className="text-slate-400">·</span>
+            <span className="text-slate-500">
+              {sentences} {sentences === 1 ? "sentence" : "sentences"}
+            </span>
+          </div>
+
+          <div className="flex items-center gap-2">
+            {isLoading ? (
+              <Button variant="secondary" size="lg" onClick={onStop}>
+                <Square className="h-3.5 w-3.5 fill-current" aria-hidden="true" />
+                <span>Stop</span>
+              </Button>
+            ) : (
+              <Button
+                size="lg"
+                onClick={onEvaluate}
+                disabled={isTranscribing || draftText.trim().length < 30}
+              >
+                <Sparkles className="h-4 w-4" aria-hidden="true" />
+                <span>
+                  {hasEvaluation ? "Re-evaluate Draft" : "Evaluate Essay"}
+                </span>
+              </Button>
+            )}
+          </div>
+        </div>
+      </CardContent>
+    </Card>
+  );
+}

@@ -1,0 +1,290 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import { LogOut, Ticket, X } from "lucide-react";
+import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
+
+export interface ActiveTrialInfo {
+  code: string;
+  email: string | null;
+  usedEvaluations: number;
+  maxEvaluations: number | null;
+  expiresAt: number;
+}
+
+interface TrialKeyModalProps {
+  trial: ActiveTrialInfo | null;
+  onTrialChanged: (next: ActiveTrialInfo | null) => void;
+}
+
+export function TrialKeyModal({ trial, onTrialChanged }: TrialKeyModalProps) {
+  const dialogRef = useRef<HTMLDialogElement | null>(null);
+  const [code, setCode] = useState("");
+  const [email, setEmail] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  // Auto-open modal if URL has ?trial=BAC-XXXX (and optional &email=...)
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const urlTrial = params.get("trial")?.trim();
+    const urlEmail = params.get("email")?.trim();
+    if (urlTrial && !trial) {
+      setCode(urlTrial.toUpperCase());
+      if (urlEmail) setEmail(urlEmail);
+      dialogRef.current?.showModal();
+    }
+  }, [trial]);
+
+  // Light-dismiss fallback for browsers without native <dialog closedby="any">
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!dialog || "closedBy" in HTMLDialogElement.prototype) return;
+
+    const isOutside = (e: PointerEvent) => {
+      const r = dialog.getBoundingClientRect();
+      return (
+        e.clientX < r.left ||
+        e.clientX > r.right ||
+        e.clientY < r.top ||
+        e.clientY > r.bottom
+      );
+    };
+
+    let pressedOutside = false;
+    const onPointerDown = (e: PointerEvent) => {
+      pressedOutside = isOutside(e);
+    };
+    const onPointerUp = (e: PointerEvent) => {
+      if (pressedOutside && isOutside(e)) dialog.close();
+      pressedOutside = false;
+    };
+
+    dialog.addEventListener("pointerdown", onPointerDown);
+    dialog.addEventListener("pointerup", onPointerUp);
+    return () => {
+      dialog.removeEventListener("pointerdown", onPointerDown);
+      dialog.removeEventListener("pointerup", onPointerUp);
+    };
+  }, []);
+
+  const handleActivate = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setIsSubmitting(true);
+    try {
+      const res = await fetch("/api/trial", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ code: code.trim(), email: email.trim() }),
+      });
+      const data = (await res.json().catch(() => null)) as {
+        active?: boolean;
+        trial?: ActiveTrialInfo;
+        error?: string;
+      } | null;
+
+      if (!res.ok || !data?.active || !data.trial) {
+        toast.error(data?.error || "Could not activate trial key.");
+        return;
+      }
+
+      onTrialChanged(data.trial);
+      dialogRef.current?.close();
+      toast.success("Trial activated and linked to your email!");
+    } catch {
+      toast.error("Network error while activating trial.");
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  const handleDeactivate = async () => {
+    setIsSubmitting(true);
+    try {
+      await fetch("/api/trial", { method: "DELETE" });
+      onTrialChanged(null);
+      dialogRef.current?.close();
+      toast.info("Trial deactivated on this browser.");
+    } catch {
+      toast.error("Could not deactivate trial.");
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  const remainingLabel = trial
+    ? trial.maxEvaluations === null
+      ? "Unlimited"
+      : `${Math.max(0, trial.maxEvaluations - trial.usedEvaluations)}/${trial.maxEvaluations}`
+    : null;
+
+  return (
+    <>
+      <div className="flex items-center gap-1.5">
+        <button
+          type="button"
+          onClick={() => dialogRef.current?.showModal()}
+          className={`inline-flex h-10 items-center gap-1.5 rounded-lg border px-3 text-xs font-semibold transition-colors cursor-pointer ${
+            trial
+              ? "border-indigo-300 bg-indigo-50 text-indigo-900"
+              : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
+          }`}
+        >
+          <Ticket className="h-4 w-4" aria-hidden="true" />
+          <span>{trial ? `Trial: ${remainingLabel}` : "Trial Key"}</span>
+        </button>
+
+        {trial && (
+          <button
+            type="button"
+            disabled={isSubmitting}
+            onClick={handleDeactivate}
+            title="Log off trial"
+            aria-label="Log off trial"
+            className="inline-flex h-10 items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer disabled:opacity-50"
+          >
+            <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>Log off</span>
+          </button>
+        )}
+      </div>
+
+      <dialog
+        ref={dialogRef}
+        aria-labelledby="trial-modal-title"
+        {...({ closedby: "any" } as Record<string, string>)}
+        className="m-auto w-[min(92vw,28rem)] rounded-2xl border border-slate-200 bg-white p-0 shadow-xl"
+      >
+        <div className="p-5 sm:p-6">
+          <div className="flex items-start justify-between gap-3">
+            <div>
+              <h1
+                id="trial-modal-title"
+                className="text-base font-bold text-[#0F172A]"
+              >
+                {trial ? "Active Student Trial" : "Activate Your Trial Key"}
+              </h1>
+              <p className="mt-0.5 text-xs text-slate-500">
+                {trial
+                  ? "Your trial key is permanently linked to your email."
+                  : "Enter your trial key and email to activate immediately (1 trial key per email)."}
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => dialogRef.current?.close()}
+              aria-label="Close modal"
+              className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 hover:text-slate-900 cursor-pointer"
+            >
+              <X className="h-4 w-4" aria-hidden="true" />
+            </button>
+          </div>
+
+          {trial ? (
+            <div className="mt-4 space-y-4">
+              <div className="space-y-1.5 rounded-xl border border-slate-200 bg-slate-50 p-3.5 text-xs">
+                <p>
+                  <span className="font-semibold text-slate-500">Key: </span>
+                  <span className="font-bold text-[#0F172A]">{trial.code}</span>
+                </p>
+                <p>
+                  <span className="font-semibold text-slate-500">Email: </span>
+                  <span className="font-semibold text-slate-800">
+                    {trial.email}
+                  </span>
+                </p>
+                <p>
+                  <span className="font-semibold text-slate-500">
+                    Remaining:{" "}
+                  </span>
+                  <span className="font-bold text-emerald-700">
+                    {remainingLabel} evaluations
+                  </span>
+                </p>
+                <p>
+                  <span className="font-semibold text-slate-500">Expires: </span>
+                  <span className="text-slate-700">
+                    {new Date(trial.expiresAt).toLocaleDateString()}
+                  </span>
+                </p>
+              </div>
+
+              <div className="flex justify-end gap-2">
+                <Button
+                  variant="outline"
+                  onClick={() => dialogRef.current?.close()}
+                >
+                  Close
+                </Button>
+                <Button
+                  variant="secondary"
+                  disabled={isSubmitting}
+                  onClick={handleDeactivate}
+                >
+                  Log off
+                </Button>
+              </div>
+            </div>
+          ) : (
+            <form onSubmit={handleActivate} className="mt-4 space-y-3.5">
+              <div>
+                <label
+                  htmlFor="trial-code-input"
+                  className="mb-1 block text-xs font-semibold text-slate-700"
+                >
+                  Trial Key
+                </label>
+                <input
+                  id="trial-code-input"
+                  name="code"
+                  type="text"
+                  required
+                  autoFocus
+                  value={code}
+                  onChange={(e) => setCode(e.target.value.toUpperCase())}
+                  placeholder="BAC-7K9M"
+                  className="h-11 w-full rounded-xl border border-slate-300 bg-slate-50 px-3 font-mono text-sm font-semibold uppercase tracking-wide text-[#0F172A] focus:bg-white"
+                />
+              </div>
+
+              <div>
+                <label
+                  htmlFor="trial-email-input"
+                  className="mb-1 block text-xs font-semibold text-slate-700"
+                >
+                  Your Email Address
+                </label>
+                <input
+                  id="trial-email-input"
+                  name="email"
+                  type="email"
+                  required
+                  autoComplete="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="student@gmail.com"
+                  className="h-11 w-full rounded-xl border border-slate-300 bg-slate-50 px-3 text-sm text-[#0F172A] focus:bg-white"
+                />
+              </div>
+
+              <div className="flex justify-end gap-2 pt-1">
+                <Button
+                  variant="outline"
+                  onClick={() => dialogRef.current?.close()}
+                >
+                  Cancel
+                </Button>
+                <Button
+                  type="submit"
+                  disabled={isSubmitting || !code.trim() || !email.trim()}
+                >
+                  {isSubmitting ? "Activating..." : "Activate Trial"}
+                </Button>
+              </div>
+            </form>
+          )}
+        </div>
+      </dialog>
+    </>
+  );
+}
