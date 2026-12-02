@@ -21,6 +21,7 @@ import {
   type ActiveTrialInfo,
 } from "@/components/layout/TrialKeyModal";
 import { ThemeToggle } from "@/components/layout/ThemeToggle";
+import { OnboardingTutorial } from "@/components/layout/OnboardingTutorial";
 
 interface NavbarProps {
   studyYear: StudyYear;
@@ -29,6 +30,7 @@ interface NavbarProps {
   onBranchChange: (branch: StudyBranch) => void;
   showDarja: boolean;
   onToggleDarja: () => void;
+  onTrySample?: () => void;
   trialRefreshSignal?: number;
 }
 
@@ -41,6 +43,7 @@ export function Navbar({
   onBranchChange,
   showDarja,
   onToggleDarja,
+  onTrySample,
   trialRefreshSignal = 0,
 }: NavbarProps) {
   const validBranches = VALID_BRANCHES_BY_YEAR[studyYear];
@@ -189,6 +192,7 @@ export function Navbar({
               </button>
 
               <ThemeToggle />
+              <OnboardingTutorial showDarja={showDarja} onTrySample={onTrySample} />
             </div>
 
             {!isUnlimited && (

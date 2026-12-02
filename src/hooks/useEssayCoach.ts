@@ -393,6 +393,19 @@ export function useEssayCoach() {
     []
   );
 
+  const loadSamplePractice = useCallback(() => {
+    const firstPrompt = availablePrompts[0] || WRITING_PROMPTS[0];
+    if (!firstPrompt) return;
+    setUseCustomPrompt(false);
+    setSelectedPromptId(firstPrompt.id);
+    setDraftText(firstPrompt.sampleDraft);
+    clearEvaluationState();
+    setEditorMode("edit");
+    toast.success(
+      "Sample topic & draft loaded! Tap Evaluate Essay to test grading."
+    );
+  }, [availablePrompts, clearEvaluationState]);
+
   const normalizedScores = useMemo(() => {
     if (!object?.scores) return null;
     return normalizeScores(object.scores, evaluatedBranch || studyBranch);
@@ -440,5 +453,6 @@ export function useEssayCoach() {
     restoreUpgrade,
     insertLinkerIntoDraft,
     clearEvaluationState,
+    loadSamplePractice,
   };
 }

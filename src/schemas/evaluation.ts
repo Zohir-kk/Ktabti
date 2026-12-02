@@ -106,7 +106,11 @@ export function getBranchDisplayLabel(
 export const EvaluateRequestSchema = z.object({
   studyYear: StudyYearSchema,
   studyBranch: StudyBranchSchema,
-  promptText: z.string().trim().min(10, "Prompt is too short").max(1200),
+  promptText: z
+    .string()
+    .trim()
+    .min(10, "Prompt is too short")
+    .max(2000, "Topic prompt exceeds the 2,000-character limit."),
   promptGenre: z.string().trim().max(80).optional(),
   essayText: z
     .string()
@@ -137,11 +141,14 @@ export const EvaluateRequestSchema = z.object({
   turnstileToken: z.string().optional(),
 });
 
+export type TranscribeMode = "essay" | "topic";
+
 export const TranscribeRequestSchema = z.object({
   imageDataUrl: z
     .string()
     .startsWith("data:image/", "Invalid image format.")
     .max(6_000_000, "Compressed image exceeds upload limit."),
+  mode: z.enum(["essay", "topic"]).optional().default("essay"),
   turnstileToken: z.string().optional(),
 });
 
@@ -150,7 +157,7 @@ export const TranscribeResultSchema = z.object({
   text: z
     .string()
     .describe(
-      "Verbatim transcribed English essay preserving spelling/grammar mistakes, or empty string if unreadable."
+      "Verbatim transcribed English essay or exam topic preserving original wording, or empty string if unreadable."
     ),
   confidenceNote: z
     .string()

@@ -3,14 +3,36 @@
 import { useCallback, useState } from "react";
 import { toast } from "sonner";
 import { compressImageToDataUrl } from "@/lib/utils";
-import type { TranscribeResult } from "@/schemas/evaluation";
+import type { TranscribeMode, TranscribeResult } from "@/schemas/evaluation";
+
+const TRANSCRIBE_COPY: Record<
+  TranscribeMode,
+  { success: string; unreadable: string }
+> = {
+  essay: {
+    success:
+      "Image transcribed! Review the text for any misreads, then click Evaluate.",
+    unreadable:
+      "Could not read an English essay from this image. Try better lighting or a closer shot.",
+  },
+  topic: {
+    success:
+      "Topic scanned! Review the prompt text and trim if needed before writing.",
+    unreadable:
+      "Could not read an English exam topic from this image. Try better lighting or a closer shot.",
+  },
+};
 
 /**
- * Shared client hook for compressing an image file (uploaded or pasted)
- * and transcribing handwritten/printed English essays via /api/transcribe.
+ * Shared client hook for compressing an image file (uploaded, captured, or pasted)
+ * and transcribing handwritten/printed English essays or exam topics via /api/transcribe.
  */
-export function usePhotoTranscribe(onTranscribed: (text: string) => void) {
+export function usePhotoTranscribe(
+  onTranscribed: (text: string) => void,
+  mode: TranscribeMode = "essay"
+) {
   const [isTranscribing, setIsTranscribing] = useState(false);
+  const copy = TRANSCRIBE_COPY[mode];
 
   const transcribeFile = useCallback(
     async (file: File) => {
@@ -34,7 +56,7 @@ export function usePhotoTranscribe(onTranscribed: (text: string) => void) {
         const res = await fetch("/api/transcribe", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ imageDataUrl }),
+          body: JSON.stringify({ imageDataUrl, mode }),
         });
 
         const rawText = await res.text();
@@ -55,17 +77,12 @@ export function usePhotoTranscribe(onTranscribed: (text: string) => void) {
         }
 
         if (!data || data.status !== "ok" || !data.text?.trim()) {
-          toast.warning(
-            data?.confidenceNote ||
-              "Could not read an English essay from this image. Try better lighting or a closer shot."
-          );
+          toast.warning(data?.confidenceNote || copy.unreadable);
           return;
         }
 
         onTranscribed(data.text.trim());
-        toast.success(
-          "Image transcribed! Review the text for any misreads, then click Evaluate."
-        );
+        toast.success(copy.success);
       } catch {
         toast.error(
           "Could not reach /api/transcribe. Make sure the Next.js server is running and retry."
@@ -74,7 +91,7 @@ export function usePhotoTranscribe(onTranscribed: (text: string) => void) {
         setIsTranscribing(false);
       }
     },
-    [onTranscribed]
+    [copy.success, copy.unreadable, mode, onTranscribed]
   );
 
   return { isTranscribing, transcribeFile };

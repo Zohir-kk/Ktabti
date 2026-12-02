@@ -4,6 +4,7 @@ import { generateObject } from "ai";
 import {
   TranscribeRequestSchema,
   TranscribeResultSchema,
+  type TranscribeMode,
 } from "@/schemas/evaluation";
 import {
   checkRateLimit,
@@ -15,21 +16,48 @@ import { getTrialSessionFromRequest } from "@/lib/trials";
 
 export const maxDuration = 30;
 
-const OCR_SYSTEM_PROMPT = `Transcribe the student's handwritten or printed English essay from this image as accurately as possible.
+const ESSAY_OCR_SYSTEM_PROMPT = `Transcribe the student's handwritten or printed English essay from this image as accurately as possible.
 CRITICAL RULES:
 - Transcribe VERBATIM: preserve the student's original spelling mistakes, grammar errors, and punctuation. Do NOT correct or polish their English—another step will evaluate their real writing.
 - Ignore notebook headers, dates, page numbers, teacher red-pen annotations, or exam prompt text if clearly separate from the student's written answer.
 - Preserve paragraph breaks.
 - If the image is blurry, blank, or does not contain readable English text, set status to "unreadable" or "not_english_essay" with a short helpful message in confidenceNote and empty text.`;
 
-async function runVisionTranscription(imageDataUrl: string) {
+const TOPIC_OCR_SYSTEM_PROMPT = `Extract the Written Expression English exam topic / prompt instructions from this image as accurately as possible.
+CRITICAL RULES:
+- Transcribe the prompt instructions, topic statement, guided notes / bullet points, and any target word count cleanly and accurately.
+- Preserve original English wording and paragraph or bullet line breaks.
+- Ignore unrelated exam sections (such as Reading Comprehension passages/questions, Mastery of Language exercises, header tables, page numbers, or handwritten student scribbles) — extract ONLY the Written Expression topic prompt.
+- If two topics (Topic One / Topic Two) appear on the exam paper, transcribe both clearly separated with headings so the student can keep the one they choose.
+- If the image is blurry, blank, or does not contain a readable English topic/prompt, set status to "unreadable" or "not_english_essay" with a short helpful message in confidenceNote and empty text.`;
+
+const TRANSCRIBE_PROMPTS: Record<
+  TranscribeMode,
+  { system: string; userText: string }
+> = {
+  essay: {
+    system: ESSAY_OCR_SYSTEM_PROMPT,
+    userText: "Transcribe this handwritten or printed English essay verbatim.",
+  },
+  topic: {
+    system: TOPIC_OCR_SYSTEM_PROMPT,
+    userText:
+      "Extract the English Written Expression exam topic and guided notes from this image.",
+  },
+};
+
+async function runVisionTranscription(
+  imageDataUrl: string,
+  mode: TranscribeMode
+) {
+  const promptConfig = TRANSCRIBE_PROMPTS[mode];
   const messages = [
     {
       role: "user" as const,
       content: [
         {
           type: "text" as const,
-          text: "Transcribe this handwritten or printed English essay verbatim.",
+          text: promptConfig.userText,
         },
         {
           type: "image" as const,
@@ -47,7 +75,7 @@ async function runVisionTranscription(imageDataUrl: string) {
       return await generateObject({
         model: google(process.env.GEMINI_MODEL || "gemini-3.1-flash-lite"),
         schema: TranscribeResultSchema,
-        system: OCR_SYSTEM_PROMPT,
+        system: promptConfig.system,
         messages,
         temperature: 0,
       });
@@ -63,7 +91,7 @@ async function runVisionTranscription(imageDataUrl: string) {
   return await generateObject({
     model: anthropic(process.env.ANTHROPIC_OCR_MODEL || "claude-haiku-5-5"),
     schema: TranscribeResultSchema,
-    system: OCR_SYSTEM_PROMPT,
+    system: promptConfig.system,
     messages,
     temperature: 0,
   });
@@ -85,7 +113,7 @@ export async function POST(req: Request) {
       );
     }
 
-    const { imageDataUrl, turnstileToken } = parsed.data;
+    const { imageDataUrl, mode, turnstileToken } = parsed.data;
     const ip = getClientIp(req);
     const isUnlimited = isAdminRequest(req);
     const trial = !isUnlimited ? await getTrialSessionFromRequest(req) : null;
@@ -108,7 +136,7 @@ export async function POST(req: Request) {
       return Response.json(
         {
           error:
-            "Daily photo transcription limit reached (10/day). Please paste or type your essay directly.",
+            "Daily photo transcription limit reached (10/day). Please paste or type directly.",
           reset: rate.reset,
         },
         {
@@ -133,7 +161,7 @@ export async function POST(req: Request) {
       );
     }
 
-    const result = await runVisionTranscription(imageDataUrl);
+    const result = await runVisionTranscription(imageDataUrl, mode);
 
     return Response.json(result.object, {
       headers: {

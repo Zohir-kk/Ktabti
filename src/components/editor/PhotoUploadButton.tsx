@@ -8,12 +8,20 @@ interface PhotoUploadButtonProps {
   disabled?: boolean;
   isTranscribing: boolean;
   onSelectFile: (file: File) => void;
+  label?: string;
+  loadingLabel?: string;
+  title?: string;
+  ariaLabel?: string;
 }
 
 export function PhotoUploadButton({
   disabled,
   isTranscribing,
   onSelectFile,
+  label = "Scan Photo",
+  loadingLabel = "Reading Image...",
+  title = "Snap, upload, or paste (Ctrl+V) a photo of your essay",
+  ariaLabel = "Upload photo of handwritten essay",
 }: PhotoUploadButtonProps) {
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
@@ -33,24 +41,24 @@ export function PhotoUploadButton({
         capture="environment"
         onChange={handleFileChange}
         className="sr-only"
-        aria-label="Upload photo of handwritten essay"
+        aria-label={ariaLabel}
       />
       <Button
         variant="outline"
         size="sm"
         disabled={disabled || isTranscribing}
         onClick={() => fileInputRef.current?.click()}
-        title="Snap, upload, or paste (Ctrl+V) a photo of your essay"
+        title={title}
       >
         {isTranscribing ? (
           <>
             <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
-            <span>Reading Image...</span>
+            <span>{loadingLabel}</span>
           </>
         ) : (
           <>
             <Camera className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>Scan Photo</span>
+            <span>{label}</span>
           </>
         )}
       </Button>

@@ -1,8 +1,11 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { FileEdit, FileText, ListChecks, X } from "lucide-react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { FileEdit, FileText, ListChecks, Loader2, X } from "lucide-react";
 import type { WritingPrompt } from "@/data/prompts";
+import { getClipboardImageFile } from "@/lib/utils";
+import { usePhotoTranscribe } from "@/hooks/usePhotoTranscribe";
+import { PhotoUploadButton } from "@/components/editor/PhotoUploadButton";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
@@ -15,7 +18,10 @@ interface PromptSelectorProps {
   onToggleCustomPrompt: (useCustom: boolean) => void;
   customPromptText: string;
   onCustomPromptChange: (text: string) => void;
+  disabled?: boolean;
 }
+
+const MAX_TOPIC_LENGTH = 2000;
 
 export function PromptSelector({
   prompts,
@@ -25,6 +31,7 @@ export function PromptSelector({
   onToggleCustomPrompt,
   customPromptText,
   onCustomPromptChange,
+  disabled = false,
 }: PromptSelectorProps) {
   const activePrompt =
     prompts.find((p) => p.id === selectedPromptId) || prompts[0];
@@ -32,6 +39,30 @@ export function PromptSelector({
   const dialogRef = useRef<HTMLDialogElement | null>(null);
   const [draftCustomPrompt, setDraftCustomPrompt] = useState(customPromptText);
   const [showNotes, setShowNotes] = useState(true);
+
+  const handleTopicTranscribed = useCallback(
+    (text: string) => {
+      const normalized = text.trim().slice(0, MAX_TOPIC_LENGTH);
+      setDraftCustomPrompt(normalized);
+
+      if (dialogRef.current?.open) {
+        return;
+      }
+
+      if (normalized.length >= 10) {
+        onCustomPromptChange(normalized);
+        onToggleCustomPrompt(true);
+      } else {
+        dialogRef.current?.showModal();
+      }
+    },
+    [onCustomPromptChange, onToggleCustomPrompt]
+  );
+
+  const { isTranscribing, transcribeFile } = usePhotoTranscribe(
+    handleTopicTranscribed,
+    "topic"
+  );
 
   const openModal = () => {
     setDraftCustomPrompt(customPromptText);
@@ -85,6 +116,15 @@ export function PromptSelector({
     closeModal();
   };
 
+  const handleModalPaste = (e: React.ClipboardEvent<HTMLTextAreaElement>) => {
+    if (disabled || isTranscribing) return;
+    const imageFile = getClipboardImageFile(e.clipboardData);
+    if (!imageFile) return;
+
+    e.preventDefault();
+    void transcribeFile(imageFile);
+  };
+
   return (
     <Card>
       <CardHeader className="pb-3">
@@ -104,12 +144,27 @@ export function PromptSelector({
               <Button
                 variant="ghost"
                 size="sm"
+                disabled={disabled || isTranscribing}
                 onClick={() => onToggleCustomPrompt(false)}
               >
                 Use Curriculum Topic
               </Button>
             )}
-            <Button variant="outline" size="sm" onClick={openModal}>
+            <PhotoUploadButton
+              disabled={disabled}
+              isTranscribing={isTranscribing}
+              onSelectFile={(file) => void transcribeFile(file)}
+              label="Scan Topic"
+              loadingLabel="Reading Topic..."
+              title="Snap or upload a photo of your Written Expression exam topic"
+              ariaLabel="Take or upload a photo of your exam topic"
+            />
+            <Button
+              variant="outline"
+              size="sm"
+              disabled={disabled || isTranscribing}
+              onClick={openModal}
+            >
               <FileEdit className="h-3.5 w-3.5" aria-hidden="true" />
               {useCustomPrompt ? "Edit Custom Topic" : "Paste Own Topic"}
             </Button>
@@ -121,6 +176,7 @@ export function PromptSelector({
             <select
               id="topic-select"
               value={activePrompt?.id || ""}
+              disabled={disabled || isTranscribing}
               onChange={(e) => onSelectPrompt(e.target.value)}
               className={`min-h-11 sm:min-h-10 w-full rounded-xl sm:rounded-lg border border-slate-200 bg-slate-50 px-3 text-base md:text-[15px] font-semibold dark:border-slate-700 dark:bg-slate-800 ${
                 activePrompt
@@ -129,7 +185,7 @@ export function PromptSelector({
               }`}
             >
               <option value="">
-                Tap to pick an exam topic (or paste your own)...
+                Tap to pick an exam topic (or paste / scan your own)...
               </option>
               {prompts.map((p) => (
                 <option key={p.id} value={p.id}>
@@ -137,6 +193,17 @@ export function PromptSelector({
                 </option>
               ))}
             </select>
+          </div>
+        )}
+
+        {isTranscribing && (
+          <div
+            role="status"
+            aria-live="polite"
+            className="mt-2.5 flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs md:text-sm font-semibold text-[#0A382C] dark:border-emerald-800/70 dark:bg-emerald-950/60 dark:text-emerald-300"
+          >
+            <Loader2 className="h-4 w-4 shrink-0 animate-spin" aria-hidden="true" />
+            <span>Reading exam topic from your photo...</span>
           </div>
         )}
       </CardHeader>
@@ -148,7 +215,7 @@ export function PromptSelector({
               <div className="mb-1.5 flex items-center gap-2">
                 <Badge variant="emerald">Your Custom Topic</Badge>
               </div>
-              <p className="text-sm md:text-[15px] leading-relaxed text-slate-800 dark:text-slate-200">
+              <p className="whitespace-pre-line text-sm md:text-[15px] leading-relaxed text-slate-800 dark:text-slate-200">
                 {customPromptText}
               </p>
             </div>
@@ -204,10 +271,10 @@ export function PromptSelector({
                 id="custom-prompt-title"
                 className="text-base font-bold text-[#0F172A] dark:text-slate-100"
               >
-                Paste Your Own Exam Topic
+                Paste or Scan Your Exam Topic
               </h1>
               <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
-                Add any Written Expression prompt from your exam paper, class, or textbook.
+                Type, paste (text or screenshot), or snap a photo of any Written Expression prompt.
               </p>
             </div>
             <button
@@ -221,24 +288,37 @@ export function PromptSelector({
           </div>
 
           <div className="mt-4">
-            <label
-              htmlFor="custom-prompt-textarea"
-              className="mb-1.5 block text-xs md:text-sm font-semibold text-slate-700 dark:text-slate-300"
-            >
-              Topic Instructions
-            </label>
+            <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2">
+              <label
+                htmlFor="custom-prompt-textarea"
+                className="text-xs md:text-sm font-semibold text-slate-700 dark:text-slate-300"
+              >
+                Topic Instructions
+              </label>
+              <PhotoUploadButton
+                disabled={disabled}
+                isTranscribing={isTranscribing}
+                onSelectFile={(file) => void transcribeFile(file)}
+                label="Scan Topic Photo"
+                loadingLabel="Reading Topic..."
+                title="Snap, upload, or Ctrl+V paste an exam topic image"
+                ariaLabel="Take or upload a photo of your exam topic inside the editor"
+              />
+            </div>
             <textarea
               id="custom-prompt-textarea"
               name="customPrompt"
               required
               minLength={10}
-              maxLength={1200}
-              rows={4}
+              maxLength={MAX_TOPIC_LENGTH}
+              rows={5}
               autoFocus
+              disabled={isTranscribing}
               value={draftCustomPrompt}
               onChange={(e) => setDraftCustomPrompt(e.target.value)}
-              placeholder="e.g. Write an article of about 80 to 120 words explaining the role of youth in fighting corruption..."
-              className="w-full rounded-xl border border-slate-300 bg-slate-50 p-3 text-base md:text-[15px] text-[#0F172A] focus:bg-white dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:bg-slate-950"
+              onPaste={handleModalPaste}
+              placeholder="e.g. Write an article of about 80 to 120 words explaining the role of youth in fighting corruption... (or paste/scan a photo)"
+              className="w-full rounded-xl border border-slate-300 bg-slate-50 p-3 text-base md:text-[15px] text-[#0F172A] focus:bg-white disabled:opacity-60 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:bg-slate-950"
             />
           </div>
 
@@ -248,7 +328,7 @@ export function PromptSelector({
             </Button>
             <Button
               type="submit"
-              disabled={draftCustomPrompt.trim().length < 10}
+              disabled={isTranscribing || draftCustomPrompt.trim().length < 10}
             >
               Use This Prompt
             </Button>

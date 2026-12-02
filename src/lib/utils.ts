@@ -212,6 +212,30 @@ export async function compressImageToDataUrl(
   }
 }
 
+/**
+ * Extracts the first image File from a ClipboardEvent's DataTransfer if present.
+ */
+export function getClipboardImageFile(
+  clipboardData: DataTransfer | null
+): File | null {
+  if (!clipboardData) return null;
+
+  for (const item of Array.from(clipboardData.items || [])) {
+    if (item.kind === "file" && item.type.startsWith("image/")) {
+      const file = item.getAsFile();
+      if (file) return file;
+    }
+  }
+
+  for (const file of Array.from(clipboardData.files || [])) {
+    if (file.type.startsWith("image/")) {
+      return file;
+    }
+  }
+
+  return null;
+}
+
 export const ISSUE_TYPE_STYLES: Record<
   IssueType,
   { label: string; bg: string; text: string; border: string; ring: string }

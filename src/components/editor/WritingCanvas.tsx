@@ -16,7 +16,7 @@ import {
   type StudyBranch,
   type StudyYear,
 } from "@/schemas/evaluation";
-import { countSentences, countWords } from "@/lib/utils";
+import { countSentences, countWords, getClipboardImageFile } from "@/lib/utils";
 import { usePhotoTranscribe } from "@/hooks/usePhotoTranscribe";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
@@ -42,25 +42,6 @@ interface WritingCanvasProps {
   onEvaluate: () => void;
   onStop: () => void;
   onClearDraft: () => void;
-}
-
-function getClipboardImageFile(clipboardData: DataTransfer | null): File | null {
-  if (!clipboardData) return null;
-
-  for (const item of Array.from(clipboardData.items || [])) {
-    if (item.kind === "file" && item.type.startsWith("image/")) {
-      const file = item.getAsFile();
-      if (file) return file;
-    }
-  }
-
-  for (const file of Array.from(clipboardData.files || [])) {
-    if (file.type.startsWith("image/")) {
-      return file;
-    }
-  }
-
-  return null;
 }
 
 export function WritingCanvas({
