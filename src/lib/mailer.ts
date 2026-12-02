@@ -39,7 +39,7 @@ export async function sendTrialInviteEmail(params: {
   if (!user || !pass) {
     if (process.env.NODE_ENV !== "production") {
       console.info(
-        `\n[QalamAI Trial Invite] To: ${params.toEmail} | Key: ${params.trialCode} | Link: ${params.activationUrl}\n`
+        `\n[Ktabti Trial Invite] To: ${params.toEmail} | Key: ${params.trialCode} | Link: ${params.activationUrl}\n`
       );
       return { sentVia: "dev_console" };
     }
@@ -51,13 +51,13 @@ export async function sendTrialInviteEmail(params: {
   const transporter = createSmtpTransport(host, port, user, pass);
 
   await transporter.sendMail({
-    from: `"QalamAI Coach" <${user}>`,
+    from: `"Ktabti Coach" <${user}>`,
     to: params.toEmail,
-    subject: `Your QalamAI BAC English Coach Trial Key: ${params.trialCode}`,
-    text: `You have been invited to try QalamAI (Algerian Lycée & BAC English Writing Coach)!\n\nYour personal trial key: ${params.trialCode}\nQuota: ${quotaLabel} (valid until ${expiresLabel})\n\nActivate it with your email here:\n${params.activationUrl}`,
+    subject: `Your Ktabti BAC English Coach Trial Key: ${params.trialCode}`,
+    text: `You have been invited to try Ktabti (Algerian Lycée & BAC English Writing Coach)!\n\nYour personal trial key: ${params.trialCode}\nQuota: ${quotaLabel} (valid until ${expiresLabel})\n\nActivate it with your email here:\n${params.activationUrl}`,
     html: `
       <div style="font-family: Arial, sans-serif; max-width: 500px; margin: 0 auto; padding: 22px; border: 1px solid #e2e8f0; border-radius: 12px;">
-        <h2 style="color: #0A382C; margin-top: 0;">QalamAI — Your BAC Writing Coach Trial</h2>
+        <h2 style="color: #0A382C; margin-top: 0;">Ktabti — Your BAC Writing Coach Trial</h2>
         <p style="color: #334155; font-size: 14px;">Use your personal trial key below to unlock <strong>${quotaLabel}</strong> (valid until ${expiresLabel}):</p>
         <div style="font-size: 24px; font-weight: bold; letter-spacing: 3px; text-align: center; padding: 14px; background: #f8fafc; border-radius: 8px; color: #0F172A; margin: 16px 0; border: 1px solid #e2e8f0;">
           ${params.trialCode}
@@ -93,7 +93,7 @@ export async function sendAdminActivationAlert(params: {
 
   if (!user || !pass || !notifyTo) {
     console.info(
-      `[QalamAI Admin Alert] Student ${params.studentEmail} activated trial key ${params.code} (${quotaLabel}).`
+      `[Ktabti Admin Alert] Student ${params.studentEmail} activated trial key ${params.code} (${quotaLabel}).`
     );
     return;
   }
@@ -101,10 +101,10 @@ export async function sendAdminActivationAlert(params: {
   const transporter = createSmtpTransport(host, port, user, pass);
 
   await transporter.sendMail({
-    from: `"QalamAI Alerts" <${user}>`,
+    from: `"Ktabti Alerts" <${user}>`,
     to: notifyTo,
     subject: `New Trial Activated: ${params.code} (${params.studentEmail})`,
-    text: `A student just activated a QalamAI trial key.\n\nKey: ${params.code}\nStudent Email: ${params.studentEmail}\nLabel: ${params.label || "-"}\nQuota: ${quotaLabel}\nTime: ${new Date(params.activatedAt).toLocaleString()}`,
+    text: `A student just activated a Ktabti trial key.\n\nKey: ${params.code}\nStudent Email: ${params.studentEmail}\nLabel: ${params.label || "-"}\nQuota: ${quotaLabel}\nTime: ${new Date(params.activatedAt).toLocaleString()}`,
     html: `
       <div style="font-family: Arial, sans-serif; max-width: 480px; margin: 0 auto; padding: 18px; border: 1px solid #e2e8f0; border-radius: 10px;">
         <h3 style="color: #0A382C; margin-top: 0;">Student Trial Activated</h3>

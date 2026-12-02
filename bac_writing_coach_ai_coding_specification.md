@@ -1,4 +1,4 @@
-# Project Specification: BAC AI Writing Coach (DzWrite / QalamAI)
+# Project Specification: BAC AI Writing Coach (Ktabti)
 
 > **Instructions for AI Coding Assistant (Cursor / Windsurf / Claude Code):**
 > Read this entire specification before generating code. We are building a production-grade MVP of an AI-powered English Written Expression evaluator and coach exclusively tailored to Algerian secondary school (**Lycée: 1AS, 2AS, 3AS**) students across all official academic streams/branches. Follow the exact tech stack, Zod schemas, branch-specific grading rules, design system, and phased implementation plan below.

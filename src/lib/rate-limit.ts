@@ -19,7 +19,7 @@ function getLimiters() {
     evaluateLimiter = new Ratelimit({
       redis: redisInstance,
       limiter: Ratelimit.slidingWindow(10, "24 h"),
-      prefix: "qalamai:eval",
+      prefix: "ktabti:eval",
       analytics: true,
     });
   }
@@ -27,7 +27,7 @@ function getLimiters() {
     transcribeLimiter = new Ratelimit({
       redis: redisInstance,
       limiter: Ratelimit.slidingWindow(10, "24 h"),
-      prefix: "qalamai:ocr",
+      prefix: "ktabti:ocr",
       analytics: true,
     });
   }
@@ -35,7 +35,7 @@ function getLimiters() {
     otpLimiter = new Ratelimit({
       redis: redisInstance,
       limiter: Ratelimit.slidingWindow(8, "1 h"),
-      prefix: "qalamai:otp",
+      prefix: "ktabti:otp",
       analytics: true,
     });
   }

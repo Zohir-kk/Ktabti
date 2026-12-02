@@ -124,7 +124,7 @@ export function TrialKeyModal({ trial, onTrialChanged }: TrialKeyModalProps) {
         <button
           type="button"
           onClick={() => dialogRef.current?.showModal()}
-          className={`inline-flex min-h-10 items-center gap-1.5 rounded-xl sm:rounded-lg border px-3 text-xs font-semibold transition-colors cursor-pointer ${
+          className={`inline-flex min-h-10 items-center gap-1.5 rounded-xl sm:rounded-lg border px-3 text-xs md:text-sm font-semibold transition-colors cursor-pointer ${
             trial
               ? "border-indigo-300 bg-indigo-50 text-indigo-900 dark:border-indigo-700/70 dark:bg-indigo-950/60 dark:text-indigo-200"
               : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
@@ -141,7 +141,7 @@ export function TrialKeyModal({ trial, onTrialChanged }: TrialKeyModalProps) {
             onClick={handleDeactivate}
             title="Log off trial"
             aria-label="Log off trial"
-            className="inline-flex min-h-10 items-center gap-1 rounded-xl sm:rounded-lg border border-slate-200 bg-white px-2.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer disabled:opacity-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+            className="inline-flex min-h-10 items-center gap-1 rounded-xl sm:rounded-lg border border-slate-200 bg-white px-2.5 text-xs md:text-sm font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer disabled:opacity-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
           >
             <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Log off</span>
@@ -230,7 +230,7 @@ export function TrialKeyModal({ trial, onTrialChanged }: TrialKeyModalProps) {
               <div>
                 <label
                   htmlFor="trial-code-input"
-                  className="mb-1.5 block text-xs font-semibold text-slate-700 dark:text-slate-300"
+                  className="mb-1.5 block text-xs md:text-sm font-semibold text-slate-700 dark:text-slate-300"
                 >
                   Trial Key
                 </label>
@@ -243,14 +243,14 @@ export function TrialKeyModal({ trial, onTrialChanged }: TrialKeyModalProps) {
                   value={code}
                   onChange={(e) => setCode(e.target.value.toUpperCase())}
                   placeholder="BAC-7K9M"
-                  className="min-h-11 w-full rounded-xl border border-slate-300 bg-slate-50 px-3 font-mono text-base sm:text-sm font-semibold uppercase tracking-wide text-[#0F172A] focus:bg-white dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:focus:bg-slate-950"
+                  className="min-h-11 w-full rounded-xl border border-slate-300 bg-slate-50 px-3 font-mono text-base md:text-[15px] font-semibold uppercase tracking-wide text-[#0F172A] focus:bg-white dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:focus:bg-slate-950"
                 />
               </div>
 
               <div>
                 <label
                   htmlFor="trial-email-input"
-                  className="mb-1.5 block text-xs font-semibold text-slate-700 dark:text-slate-300"
+                  className="mb-1.5 block text-xs md:text-sm font-semibold text-slate-700 dark:text-slate-300"
                 >
                   Your Email Address
                 </label>
@@ -263,7 +263,7 @@ export function TrialKeyModal({ trial, onTrialChanged }: TrialKeyModalProps) {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="student@gmail.com"
-                  className="min-h-11 w-full rounded-xl border border-slate-300 bg-slate-50 px-3 text-base sm:text-sm text-[#0F172A] focus:bg-white dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:focus:bg-slate-950"
+                  className="min-h-11 w-full rounded-xl border border-slate-300 bg-slate-50 px-3 text-base md:text-[15px] text-[#0F172A] focus:bg-white dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:focus:bg-slate-950"
                 />
               </div>
 

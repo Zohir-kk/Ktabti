@@ -1,6 +1,6 @@
 export type ColorSchemePreference = "light" | "dark";
 export const COLOR_SCHEME_STORAGE_KEY = "color-scheme";
-export const COLOR_SCHEME_EVENT = "qalamai-color-scheme-change";
+export const COLOR_SCHEME_EVENT = "ktabti-color-scheme-change";
 
 export function getSystemColorScheme(): ColorSchemePreference {
   if (typeof window === "undefined") return "light";

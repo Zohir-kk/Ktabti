@@ -136,7 +136,7 @@ export function WritingCanvas({
               type="button"
               aria-pressed={editorMode === "edit"}
               onClick={() => onModeChange("edit")}
-              className={`inline-flex min-h-10 sm:min-h-8 items-center justify-center gap-1.5 rounded-lg sm:rounded-md px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
+              className={`inline-flex min-h-10 sm:min-h-8 items-center justify-center gap-1.5 rounded-lg sm:rounded-md px-3 py-1.5 text-xs md:text-sm font-semibold transition-colors cursor-pointer ${
                 editorMode === "edit"
                   ? "bg-[#0A382C] text-white dark:bg-emerald-600"
                   : "text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-slate-100"
@@ -150,7 +150,7 @@ export function WritingCanvas({
               aria-pressed={editorMode === "review"}
               disabled={!hasEvaluation}
               onClick={() => onModeChange("review")}
-              className={`inline-flex min-h-10 sm:min-h-8 items-center justify-center gap-1.5 rounded-lg sm:rounded-md px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer disabled:cursor-not-allowed disabled:opacity-45 ${
+              className={`inline-flex min-h-10 sm:min-h-8 items-center justify-center gap-1.5 rounded-lg sm:rounded-md px-3 py-1.5 text-xs md:text-sm font-semibold transition-colors cursor-pointer disabled:cursor-not-allowed disabled:opacity-45 ${
                 editorMode === "review"
                   ? "bg-[#0A382C] text-white dark:bg-emerald-600"
                   : "text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-slate-100"
@@ -204,7 +204,7 @@ export function WritingCanvas({
           <div
             role="status"
             aria-live="polite"
-            className="mb-3 flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2.5 text-xs font-semibold text-[#0A382C] dark:border-emerald-800/70 dark:bg-emerald-950/60 dark:text-emerald-300"
+            className="mb-3 flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2.5 text-xs md:text-sm font-semibold text-[#0A382C] dark:border-emerald-800/70 dark:bg-emerald-950/60 dark:text-emerald-300"
           >
             <Loader2 className="h-4 w-4 shrink-0 animate-spin" aria-hidden="true" />
             <span>Reading handwriting or text from your photo...</span>
@@ -213,14 +213,14 @@ export function WritingCanvas({
 
         {editorMode === "edit" ? (
           <div>
-            <div className="mb-1.5 flex items-center justify-between gap-2">
+            <div className="mb-2 flex items-center justify-between gap-2">
               <label
                 htmlFor="essay-draft-textarea"
-                className="block text-xs font-semibold text-slate-600 dark:text-slate-300"
+                className="block text-sm md:text-base font-bold text-[#0F172A] dark:text-slate-100"
               >
                 2. Write your essay or snap a photo of your copybook
               </label>
-              <span className="hidden lg:inline text-[11px] font-medium text-slate-500 dark:text-slate-400">
+              <span className="hidden lg:inline text-xs md:text-sm font-medium text-slate-500 dark:text-slate-400">
                 Tip: Paste screenshot with Ctrl+V
               </span>
             </div>
@@ -233,7 +233,7 @@ export function WritingCanvas({
               value={draftText}
               onChange={(e) => onDraftChange(e.target.value)}
               placeholder="Start typing your Written Expression here, upload a photo of your page, or paste (Ctrl+V) an image..."
-              className="min-h-[210px] sm:min-h-[270px] md:min-h-[300px] xl:min-h-[340px] w-full resize-y rounded-xl border border-slate-200 bg-white p-3.5 sm:p-4 text-base sm:text-[15px] leading-7 text-[#0F172A] placeholder:text-slate-400 disabled:bg-slate-50 disabled:opacity-70 dark:border-slate-700 dark:bg-slate-950/60 dark:text-slate-100 dark:placeholder:text-slate-500 dark:disabled:bg-slate-900"
+              className="min-h-[210px] sm:min-h-[270px] md:min-h-[300px] xl:min-h-[340px] w-full resize-y rounded-xl border border-slate-200 bg-white p-3.5 sm:p-4 text-base leading-7 text-[#0F172A] placeholder:text-slate-400 disabled:bg-slate-50 disabled:opacity-70 dark:border-slate-700 dark:bg-slate-950/60 dark:text-slate-100 dark:placeholder:text-slate-500 dark:disabled:bg-slate-900"
             />
           </div>
         ) : (
@@ -247,7 +247,7 @@ export function WritingCanvas({
         )}
 
         <div className="mt-4 flex flex-col gap-3 border-t border-slate-100 pt-3.5 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between dark:border-slate-800">
-          <div className="flex flex-wrap items-center gap-2.5 text-xs sm:text-xs">
+          <div className="flex flex-wrap items-center gap-2.5 text-xs md:text-sm">
             <span className={wordBadgeStyle}>
               {words} {words === 1 ? "word" : "words"} · Target {minTarget}–
               {maxTarget}

@@ -134,14 +134,14 @@ export default function HomePage() {
                   <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-[#0A382C]/10 text-[#0A382C] dark:bg-emerald-950/80 dark:text-emerald-400">
                     <BookMarked className="h-6 w-6" aria-hidden="true" />
                   </div>
-                  <h2 className="text-base font-bold text-[#0F172A] dark:text-slate-100">
+                  <h2 className="text-base md:text-lg font-bold text-[#0F172A] dark:text-slate-100">
                     Ready to Check Your Essay
                   </h2>
-                  <p className="mt-1.5 max-w-sm text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+                  <p className="mt-1.5 max-w-sm text-sm md:text-[15px] leading-relaxed text-slate-600 dark:text-slate-300">
                     Get an official {studyYear} rubric grade, clear fixes, and
                     friendly Darja coach notes in 3 easy steps:
                   </p>
-                  <ol className="mt-4 grid w-full max-w-md sm:max-w-2xl lg:max-w-md grid-cols-1 gap-2.5 text-left text-xs sm:grid-cols-3 sm:text-xs lg:grid-cols-1 lg:text-sm text-slate-600 dark:text-slate-300">
+                  <ol className="mt-4 grid w-full max-w-md sm:max-w-2xl lg:max-w-md grid-cols-1 gap-2.5 text-left text-xs sm:grid-cols-3 sm:text-sm lg:grid-cols-1 lg:text-[15px] text-slate-600 dark:text-slate-300">
                     <li className="rounded-xl bg-slate-100/80 px-3.5 py-2.5 dark:bg-slate-800/70">
                       <span className="font-bold text-[#0A382C] dark:text-emerald-400">1.</span>{" "}
                       Pick an <strong>Exam Topic</strong> (or paste your own)
@@ -175,14 +175,14 @@ export default function HomePage() {
                 {upgrades.length > 0 ? (
                   <div className="space-y-3">
                     <div className="flex flex-wrap items-center justify-between gap-2 px-0.5">
-                      <h2 className="flex items-center gap-1.5 text-sm font-bold text-[#0F172A] dark:text-slate-100">
+                      <h2 className="flex items-center gap-1.5 text-sm md:text-base font-bold text-[#0F172A] dark:text-slate-100">
                         <Sparkles
                           className="h-4 w-4 text-[#0A382C] dark:text-emerald-400"
                           aria-hidden="true"
                         />
                         <span>Suggested Upgrades ({upgrades.length})</span>
                       </h2>
-                      <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">
+                      <span className="text-xs md:text-sm font-semibold text-slate-500 dark:text-slate-400">
                         {resolvedUpgrades.size}/{upgrades.length} applied
                         {ignoredUpgrades.size > 0
                           ? ` · ${ignoredUpgrades.size} ignored`

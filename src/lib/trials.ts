@@ -1,7 +1,7 @@
 import { createHmac, randomInt, timingSafeEqual } from "crypto";
 import { Redis } from "@upstash/redis";
 
-export const TRIAL_COOKIE_NAME = "qalamai_trial";
+export const TRIAL_COOKIE_NAME = "ktabti_trial";
 
 const KEY_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 
@@ -48,7 +48,7 @@ function getSigningSecret(): string {
     process.env.TRIAL_COOKIE_SECRET?.trim() ||
     process.env.ADMIN_BYPASS_KEY?.trim() ||
     process.env.UPSTASH_REDIS_REST_TOKEN?.trim() ||
-    "qalamai-dev-trial-secret"
+    "ktabti-dev-trial-secret"
   );
 }
 

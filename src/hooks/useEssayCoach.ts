@@ -13,8 +13,8 @@ import {
 import { WRITING_PROMPTS, type WritingPrompt } from "@/data/prompts";
 import { normalizeScores, replacePhraseInDraft } from "@/lib/utils";
 
-const STORAGE_KEY = "qalamai:workspace:v2";
-const LEGACY_STORAGE_KEY = "qalamai:workspace:v1";
+const STORAGE_KEY = "ktabti:workspace:v1";
+const LEGACY_STORAGE_KEY = "qalamai:workspace:v2";
 
 interface PersistedState {
   studyYear: StudyYear;

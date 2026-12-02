@@ -1,8 +1,8 @@
-# QalamAI — Algerian BAC & Lycée English Writing Coach
+# Ktabti — Algerian BAC & Lycée English Writing Coach
 
 An AI-powered English **Written Expression** evaluator and writing coach tailored for Algerian secondary school (**Lycée: `1AS`, `2AS`, `3AS` BAC**) students across all official academic streams.
 
-Instead of rewriting essays for students, QalamAI grades drafts against official `/5` or `/6` rubric criteria, highlights specific mistakes inline, and suggests level-appropriate upgrades with **English + Algerian Darja (RTL)** explanations.
+Instead of rewriting essays for students, Ktabti grades drafts against official `/5` or `/6` rubric criteria, highlights specific mistakes inline, and suggests level-appropriate upgrades with **English + Algerian Darja (RTL)** explanations.
 
 ---
 

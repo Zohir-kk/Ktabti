@@ -93,7 +93,7 @@ export function PromptSelector({
             <FileText className="h-4 w-4 text-[#0A382C] dark:text-emerald-400" aria-hidden="true" />
             <label
               htmlFor="topic-select"
-              className="text-sm font-bold text-[#0F172A] dark:text-slate-100"
+              className="text-sm md:text-base font-bold text-[#0F172A] dark:text-slate-100"
             >
               1. Exam Topic
             </label>
@@ -122,7 +122,7 @@ export function PromptSelector({
               id="topic-select"
               value={activePrompt?.id || ""}
               onChange={(e) => onSelectPrompt(e.target.value)}
-              className={`min-h-11 sm:min-h-10 w-full rounded-xl sm:rounded-lg border border-slate-200 bg-slate-50 px-3 text-base sm:text-sm font-semibold dark:border-slate-700 dark:bg-slate-800 ${
+              className={`min-h-11 sm:min-h-10 w-full rounded-xl sm:rounded-lg border border-slate-200 bg-slate-50 px-3 text-base md:text-[15px] font-semibold dark:border-slate-700 dark:bg-slate-800 ${
                 activePrompt
                   ? "text-[#0F172A] dark:text-slate-100"
                   : "text-slate-500 dark:text-slate-400"
@@ -148,7 +148,7 @@ export function PromptSelector({
               <div className="mb-1.5 flex items-center gap-2">
                 <Badge variant="emerald">Your Custom Topic</Badge>
               </div>
-              <p className="text-sm leading-relaxed text-slate-800 dark:text-slate-200">
+              <p className="text-sm md:text-[15px] leading-relaxed text-slate-800 dark:text-slate-200">
                 {customPromptText}
               </p>
             </div>
@@ -159,7 +159,7 @@ export function PromptSelector({
                 <Badge variant="outline">{activePrompt.genre}</Badge>
                 <Badge variant="secondary">Target: {activePrompt.targetWords}</Badge>
               </div>
-              <p className="text-sm leading-relaxed text-slate-800 dark:text-slate-200">
+              <p className="text-sm md:text-[15px] leading-relaxed text-slate-800 dark:text-slate-200">
                 {activePrompt.promptText}
               </p>
 
@@ -169,7 +169,7 @@ export function PromptSelector({
                     type="button"
                     aria-expanded={showNotes}
                     onClick={() => setShowNotes((v) => !v)}
-                    className="inline-flex min-h-9 items-center gap-1.5 text-xs font-semibold text-[#0A382C] hover:underline cursor-pointer dark:text-emerald-400"
+                    className="inline-flex min-h-9 items-center gap-1.5 text-xs md:text-sm font-semibold text-[#0A382C] hover:underline cursor-pointer dark:text-emerald-400"
                   >
                     <ListChecks className="h-3.5 w-3.5" aria-hidden="true" />
                     <span>
@@ -177,7 +177,7 @@ export function PromptSelector({
                     </span>
                   </button>
                   {showNotes && (
-                    <ul className="mt-2 list-disc space-y-1.5 pl-5 text-sm sm:text-xs leading-relaxed text-slate-600 dark:text-slate-300">
+                    <ul className="mt-2 list-disc space-y-1.5 pl-5 text-sm md:text-[15px] leading-relaxed text-slate-600 dark:text-slate-300">
                       {activePrompt.guidedNotes.map((note, idx) => (
                         <li key={idx}>{note}</li>
                       ))}
@@ -223,7 +223,7 @@ export function PromptSelector({
           <div className="mt-4">
             <label
               htmlFor="custom-prompt-textarea"
-              className="mb-1.5 block text-xs font-semibold text-slate-700 dark:text-slate-300"
+              className="mb-1.5 block text-xs md:text-sm font-semibold text-slate-700 dark:text-slate-300"
             >
               Topic Instructions
             </label>
@@ -238,7 +238,7 @@ export function PromptSelector({
               value={draftCustomPrompt}
               onChange={(e) => setDraftCustomPrompt(e.target.value)}
               placeholder="e.g. Write an article of about 80 to 120 words explaining the role of youth in fighting corruption..."
-              className="w-full rounded-xl border border-slate-300 bg-slate-50 p-3 text-base sm:text-sm text-[#0F172A] focus:bg-white dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:bg-slate-950"
+              className="w-full rounded-xl border border-slate-300 bg-slate-50 p-3 text-base md:text-[15px] text-[#0F172A] focus:bg-white dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:bg-slate-950"
             />
           </div>
 

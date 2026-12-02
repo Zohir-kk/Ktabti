@@ -57,7 +57,7 @@ export function InteractiveText({
 
   return (
     <div className="space-y-3">
-      <div className="flex flex-wrap items-center gap-1.5 border-b border-slate-100 pb-2.5 text-xs font-semibold dark:border-slate-800">
+      <div className="flex flex-wrap items-center gap-1.5 border-b border-slate-100 pb-2.5 text-xs md:text-sm font-semibold dark:border-slate-800">
         <span className="w-full sm:w-auto text-slate-600 dark:text-slate-400">
           Tap highlighted text to view suggestions:
         </span>
@@ -67,7 +67,7 @@ export function InteractiveText({
             <span
               key={key}
               className={cn(
-                "rounded-full border px-2 py-0.5 text-[11px]",
+                "rounded-full border px-2.5 py-0.5 text-[11px] md:text-xs",
                 style.bg,
                 style.text,
                 style.border
@@ -79,7 +79,7 @@ export function InteractiveText({
         })}
       </div>
 
-      <div className="min-h-[210px] sm:min-h-[270px] md:min-h-[300px] xl:min-h-[340px] max-w-[68ch] whitespace-pre-wrap text-base leading-8 sm:text-[15px] sm:leading-7 text-[#0F172A] dark:text-slate-100">
+      <div className="min-h-[210px] sm:min-h-[270px] md:min-h-[300px] xl:min-h-[340px] max-w-[68ch] whitespace-pre-wrap text-base leading-8 text-[#0F172A] dark:text-slate-100">
         {segments.map((seg, i) => {
           if (seg.kind === "text") {
             return <React.Fragment key={i}>{seg.content}</React.Fragment>;

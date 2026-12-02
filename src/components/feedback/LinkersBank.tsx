@@ -29,11 +29,11 @@ export function LinkersBank({ linkers, onInsertLinker }: LinkersBankProps) {
     <Card>
       <CardHeader className="pb-2">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <CardTitle className="flex items-center gap-2 text-sm">
+          <CardTitle className="flex items-center gap-2 text-sm md:text-base">
             <Sparkles className="h-4 w-4 text-[#0A382C] dark:text-emerald-400" aria-hidden="true" />
             Helpful Linkers (Coherence Boost)
           </CardTitle>
-          <span className="text-xs text-slate-500 dark:text-slate-400">
+          <span className="text-xs md:text-sm text-slate-500 dark:text-slate-400">
             Tap to insert or copy
           </span>
         </div>
@@ -43,7 +43,7 @@ export function LinkersBank({ linkers, onInsertLinker }: LinkersBankProps) {
           {validLinkers.map((linker, idx) => (
             <div
               key={`${linker}-${idx}`}
-              className="inline-flex min-h-10 items-center overflow-hidden rounded-xl border border-indigo-200 bg-indigo-50/70 text-xs sm:text-xs font-semibold text-indigo-900 dark:border-indigo-800/70 dark:bg-indigo-950/60 dark:text-indigo-200"
+              className="inline-flex min-h-10 items-center overflow-hidden rounded-xl border border-indigo-200 bg-indigo-50/70 text-xs md:text-sm font-semibold text-indigo-900 dark:border-indigo-800/70 dark:bg-indigo-950/60 dark:text-indigo-200"
             >
               <button
                 type="button"

@@ -1,6 +1,6 @@
 import { createHmac, timingSafeEqual } from "crypto";
 
-export const ADMIN_COOKIE_NAME = "qalamai_admin";
+export const ADMIN_COOKIE_NAME = "ktabti_admin";
 
 function getAdminSecret(): string | null {
   const secret = process.env.ADMIN_BYPASS_KEY?.trim();
@@ -9,7 +9,7 @@ function getAdminSecret(): string | null {
 
 export function getAdminCookieToken(secret: string): string {
   return createHmac("sha256", secret)
-    .update("qalamai:unlimited:v1")
+    .update("ktabti:unlimited:v1")
     .digest("hex");
 }
 
