@@ -2,7 +2,7 @@
 
 import { useCallback, useState } from "react";
 import { toast } from "sonner";
-import { compressImageToDataUrl } from "@/lib/utils";
+import { compressImageToDataUrl, getOrCreateVisitorId } from "@/lib/utils";
 import type { TranscribeMode, TranscribeResult } from "@/schemas/evaluation";
 
 const TRANSCRIBE_COPY: Record<
@@ -53,9 +53,13 @@ export function usePhotoTranscribe(
           return;
         }
 
+        const visitorId = getOrCreateVisitorId();
         const res = await fetch("/api/transcribe", {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
+          headers: {
+            "Content-Type": "application/json",
+            ...(visitorId ? { "x-ktabti-visitor": visitorId } : {}),
+          },
           body: JSON.stringify({ imageDataUrl, mode }),
         });
 

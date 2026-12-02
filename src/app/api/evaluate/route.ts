@@ -15,6 +15,7 @@ import {
   verifyTurnstileToken,
 } from "@/lib/rate-limit";
 import { isAdminRequest } from "@/lib/admin-auth";
+import { getVisitorHash, trackEvaluationEvent } from "@/lib/analytics";
 import {
   consumeTrialEvaluation,
   getTrialSessionFromRequest,
@@ -25,17 +26,31 @@ export const maxDuration = 45;
 function buildEvaluationSystemPrompt(
   studyYear: StudyYear,
   studyBranch: StudyBranch,
-  promptGenre?: string
+  promptGenre: string | undefined,
+  hasPrompt: boolean
 ): string {
   const cfg = BRANCH_RUBRIC_CONFIG[studyBranch];
+  const [minWords, maxWords] = cfg.targetWordsByYear[studyYear];
+  const introInstruction = hasPrompt
+    ? `Evaluate the student's draft inside <student_essay> against the prompt in <prompt> using the official Algerian Ministry of Education grading grid calibrated for their Year and Branch:`
+    : `No exam prompt was provided. Infer the topic, communicative purpose, and format directly from the student's draft inside <student_essay>, and evaluate and correct their writing generally using the official Algerian Ministry of Education grading grid calibrated for their Year and Branch:`;
+
+  const noTopicRelevanceRule = hasPrompt
+    ? ""
+    : `\n   - NO-TOPIC RELEVANCE RULE: Since no specific exam topic was supplied, score Relevance & Format fairly based on how clearly the essay stays focused on its own central theme, develops coherent ideas around what the student is trying to express, maintains an appropriate tone/format, and stays near the expected ${minWords}–${maxWords} word count.`;
+
+  const contextSource = hasPrompt
+    ? "the <prompt> topic"
+    : "the student's inferred topic";
+
   return `You are an experienced, encouraging Algerian secondary school (Lycée) English teacher grading Part Two (Written Expression) for 1AS, 2AS, or 3AS (BAC) students.
 
 The student has selected:
 - Study Year: ${studyYear} (1AS, 2AS, or 3AS)
 - Academic Branch: ${studyBranch} (${cfg.label})
-- Expected Genre/Format: ${promptGenre || "Essay / Composition"}
+- Expected Genre/Format: ${promptGenre || (hasPrompt ? "Essay / Composition" : "Inferred from text")}
 
-Evaluate the student's draft inside <student_essay> against the prompt in <prompt> using the official Algerian Ministry of Education grading grid calibrated for their Year and Branch:
+${introInstruction}
 
 1. SCALE & WEIGHTING BY BRANCH (use 0.25-point increments only):
    - If branch is "SCI_TECH" or "GESTION":
@@ -43,7 +58,7 @@ Evaluate the student's draft inside <student_essay> against the prompt in <promp
      * Calibration: Prioritize clear, logical communication and correct use of basic-to-intermediate structures. Do not overly penalize straightforward phrasing as long as it is accurate and well-organized.
    - If branch is "LETTRES_PHILO" or "LANGUES":
      * Total score is out of 6.0 points: Relevance (0–2.0), Coherence (0–1.5), Language (0–1.5), Vocabulary (0–1.0).
-     * Calibration: Apply stricter literary/linguistic standards. For "LANGUES", expect clear lexical variety (B1–B2), accurate complex sentences (conditionals, passive voice, relative clauses), and smooth transitions. For "LETTRES_PHILO", emphasize strong thesis development, persuasive arguments, and clear paragraphing.
+     * Calibration: Apply stricter literary/linguistic standards. For "LANGUES", expect clear lexical variety (B1–B2), accurate complex sentences (conditionals, passive voice, relative clauses), and smooth transitions. For "LETTRES_PHILO", emphasize strong thesis development, persuasive arguments, and clear paragraphing.${noTopicRelevanceRule}
 
 2. YEAR CALIBRATION:
    - "1AS": CEFR A2 level — expect solid paragraph structure, basic linkers (First, Moreover, Finally), and accurate present/past/future tenses.
@@ -53,7 +68,7 @@ Evaluate the student's draft inside <student_essay> against the prompt in <promp
 3. VOCABULARY LEVEL & CONTEXT RULE ("One Step Up" — Keep Upgrades Realistic & Context-Accurate):
    - Keep upgradedOptions at CEFR A2–B1 high-school textbook English (light B2 only for 3AS LETTRES_PHILO/LANGUES).
    - NEVER suggest C1/C2, university, or overly academic words (forbid words like "deleterious", "ubiquitous", "ramifications", "exacerbate", "mitigate", "nefarious", "paramount", "proliferate").
-   - ALWAYS evaluate expressions, collocations, and vocabulary IN THE EXACT CONTEXT of the surrounding sentence, the <prompt> topic, and the expected genre (${promptGenre || "Essay"}):
+   - ALWAYS evaluate expressions, collocations, and vocabulary IN THE EXACT CONTEXT of the surrounding sentence, ${contextSource}, and the expected genre (${promptGenre || (hasPrompt ? "Essay" : "Inferred from text")}):
      * Fix unnatural Arabic/French literal translations and wrong collocations (e.g., "make a crime" -> "commit a crime", "do a mistake" -> "make a mistake", "take a decision" -> "make a decision", "in the other hand" -> "on the other hand", "big pollution" -> "serious pollution", "very cheap products" in an ethics context -> "fake or low-quality products").
      * Ensure every upgradedOption drops smoothly into the exact spot of originalPhrase with matching articles (a/an/the), prepositions, verb tense, and tone/register (e.g., formal for an opinion article or expository essay; addressing the audience for a speech).
    - Make the FIRST option (upgradedOptions[0]) the simplest, easiest-to-memorize fix just one step above the student's phrase (e.g., "very bad" -> ["harmful", "dangerous"]; "make people sick" -> ["harm people's health", "cause health problems"]).
@@ -216,11 +231,38 @@ export async function POST(req: Request) {
       ? `\n\n<previous_attempt>\nPrevious scores: Relevance=${previousAttempt.scores.relevance}, Coherence=${previousAttempt.scores.coherence}, Language=${previousAttempt.scores.language}, Vocabulary=${previousAttempt.scores.vocabulary}, Total=${previousAttempt.scores.total}.\nUpgrades applied since last evaluation: ${previousAttempt.appliedFixesCount}.${previousRemarksLines ? `\n${previousRemarksLines}` : ""}\nRe-score fairly and update your remarks based on how well the student addressed your previous feedback in the revised <student_essay>.\n</previous_attempt>`
       : "";
 
+    const hasPrompt = Boolean(promptText && promptText.trim().length > 0);
+    const promptSection = hasPrompt
+      ? `<prompt>\n${promptText.trim()}\n</prompt>\n\n`
+      : `<prompt>\nNo specific exam topic was provided. Infer the topic and purpose directly from <student_essay> and grade/correct the writing generally.\n</prompt>\n\n`;
+
+    if (!isUnlimited) {
+      try {
+        const visitorHash = getVisitorHash(
+          req,
+          req.headers.get("x-ktabti-visitor")
+        );
+        await trackEvaluationEvent({
+          visitorHash,
+          studyYear,
+          studyBranch,
+          accessTier: trial ? "trial" : "free",
+        });
+      } catch {
+        // Never fail evaluation because of analytics tracking
+      }
+    }
+
     const result = streamObject({
       model,
       schema: createEvaluationSchema(studyBranch),
-      system: buildEvaluationSystemPrompt(studyYear, studyBranch, promptGenre),
-      prompt: `<prompt>\n${promptText}\n</prompt>\n\n<student_essay>\n${essayText}\n</student_essay>${previousSection}${ignoredSection}`,
+      system: buildEvaluationSystemPrompt(
+        studyYear,
+        studyBranch,
+        promptGenre,
+        hasPrompt
+      ),
+      prompt: `${promptSection}<student_essay>\n${essayText}\n</student_essay>${previousSection}${ignoredSection}`,
       temperature: 0.2,
     });
 

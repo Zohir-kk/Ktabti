@@ -236,6 +236,29 @@ export function getClipboardImageFile(
   return null;
 }
 
+const VISITOR_STORAGE_KEY = "ktabti:visitor:id";
+
+/**
+ * Returns a persistent anonymous browser ID for client analytics without tracking PII.
+ */
+export function getOrCreateVisitorId(): string | undefined {
+  if (typeof window === "undefined") return undefined;
+  try {
+    const existing = window.localStorage.getItem(VISITOR_STORAGE_KEY);
+    if (existing && /^[a-zA-Z0-9_-]{8,64}$/.test(existing)) {
+      return existing;
+    }
+    const generated =
+      typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
+        ? crypto.randomUUID()
+        : `${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 12)}`;
+    window.localStorage.setItem(VISITOR_STORAGE_KEY, generated);
+    return generated;
+  } catch {
+    return undefined;
+  }
+}
+
 export const ISSUE_TYPE_STYLES: Record<
   IssueType,
   { label: string; bg: string; text: string; border: string; ring: string }

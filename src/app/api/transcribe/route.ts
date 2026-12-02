@@ -12,6 +12,7 @@ import {
   verifyTurnstileToken,
 } from "@/lib/rate-limit";
 import { isAdminRequest } from "@/lib/admin-auth";
+import { getVisitorHash, trackScanEvent } from "@/lib/analytics";
 import { getTrialSessionFromRequest } from "@/lib/trials";
 
 export const maxDuration = 30;
@@ -122,21 +123,26 @@ export async function POST(req: Request) {
         (trial.maxEvaluations === null ||
           trial.usedEvaluations < trial.maxEvaluations)
     );
-    const bypassLimit = isUnlimited || hasTrialAccess;
 
-    if (!bypassLimit) {
+    if (!isUnlimited && !hasTrialAccess) {
       const turnstile = await verifyTurnstileToken(turnstileToken, ip);
       if (!turnstile.ok) {
         return Response.json({ error: turnstile.error }, { status: 403 });
       }
     }
 
-    const rate = await checkRateLimit("transcribe", ip, bypassLimit);
+    const rate = isUnlimited
+      ? await checkRateLimit("transcribe", ip, true)
+      : hasTrialAccess && trial
+        ? await checkRateLimit("trial_transcribe", `trial:${trial.code}`, false)
+        : await checkRateLimit("transcribe", ip, false);
+
     if (!rate.success) {
       return Response.json(
         {
-          error:
-            "Daily photo transcription limit reached (10/day). Please paste or type directly.",
+          error: hasTrialAccess
+            ? "Daily photo scan limit reached for this trial key (30/day). Please paste or type directly, or retry tomorrow."
+            : "Daily photo transcription limit reached (10/day). Please paste or type directly.",
           reset: rate.reset,
         },
         {
@@ -162,6 +168,18 @@ export async function POST(req: Request) {
     }
 
     const result = await runVisionTranscription(imageDataUrl, mode);
+
+    if (!isUnlimited) {
+      try {
+        const visitorHash = getVisitorHash(
+          req,
+          req.headers.get("x-ktabti-visitor")
+        );
+        await trackScanEvent({ visitorHash, mode });
+      } catch {
+        // Never fail transcription because of analytics tracking
+      }
+    }
 
     return Response.json(result.object, {
       headers: {

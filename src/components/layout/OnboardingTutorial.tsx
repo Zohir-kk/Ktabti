@@ -36,12 +36,12 @@ const TUTORIAL_STEPS: TutorialStep[] = [
     icon: GraduationCap,
   },
   {
-    title: "Choose, Paste, or Scan Any Topic",
+    title: "Exam Topic (Optional)",
     badge: "Step 2 of 4",
     english:
-      'Pick a curriculum prompt under "1. Exam Topic", paste your own with "Paste Own Topic", or snap a photo of your exam sheet using "Scan Topic".',
+      'Pick a curriculum prompt under "1. Exam Topic", paste or scan your exam paper, or skip this step completely to get general corrections based on your essay.',
     darja:
-      'تقدر تخير موضوع من القائمة، تلصق الموضوع تاعك في Paste Own Topic، ولا تصور ورقة الاختبار بـ Scan Topic.',
+      'تقدر تخير موضوع، تلصق ولا تصور ورقة الاختبار، ولا تفوت هاد المرحلة وتكتب مقالتك مباشرة وKtabti يصححلك على حسب واش فهم من النص.',
     icon: FileText,
   },
   {

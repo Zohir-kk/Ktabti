@@ -11,7 +11,11 @@ import {
   type StudyYear,
 } from "@/schemas/evaluation";
 import { WRITING_PROMPTS, type WritingPrompt } from "@/data/prompts";
-import { normalizeScores, replacePhraseInDraft } from "@/lib/utils";
+import {
+  getOrCreateVisitorId,
+  normalizeScores,
+  replacePhraseInDraft,
+} from "@/lib/utils";
 
 const STORAGE_KEY = "ktabti:workspace:v1";
 const LEGACY_STORAGE_KEY = "qalamai:workspace:v2";
@@ -57,6 +61,10 @@ export function useEssayCoach() {
   const { object, submit, isLoading, stop, error, clear } = useObject({
     api: "/api/evaluate",
     schema: EssayEvaluationSchema,
+    headers: (): Record<string, string> => {
+      const visitorId = getOrCreateVisitorId();
+      return visitorId ? { "x-ktabti-visitor": visitorId } : {};
+    },
     onFinish: ({ object: finishedObj, error: finishError }) => {
       if (finishError) {
         toast.error("Evaluation response was incomplete. Please try again.");
@@ -244,10 +252,6 @@ export function useEssayCoach() {
       toast.error("Write at least a few sentences (30+ characters) first.");
       return;
     }
-    if (!effectivePromptText || effectivePromptText.length < 10) {
-      toast.error("Please choose a prompt or enter a custom prompt first.");
-      return;
-    }
 
     let prevAttemptPayload:
       | {
@@ -290,7 +294,7 @@ export function useEssayCoach() {
     submit({
       studyYear,
       studyBranch,
-      promptText: effectivePromptText,
+      promptText: effectivePromptText || undefined,
       promptGenre: useCustomPrompt ? "Essay" : activePrompt?.genre,
       essayText: trimmedDraft,
       modelTier: "standard",

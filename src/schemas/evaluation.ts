@@ -109,8 +109,9 @@ export const EvaluateRequestSchema = z.object({
   promptText: z
     .string()
     .trim()
-    .min(10, "Prompt is too short")
-    .max(2000, "Topic prompt exceeds the 2,000-character limit."),
+    .max(2000, "Topic prompt exceeds the 2,000-character limit.")
+    .optional()
+    .default(""),
   promptGenre: z.string().trim().max(80).optional(),
   essayText: z
     .string()

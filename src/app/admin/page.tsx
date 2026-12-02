@@ -3,9 +3,12 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import {
+  Activity,
   ArrowLeft,
+  BarChart3,
   Bell,
   BookOpenCheck,
+  Camera,
   CheckCircle2,
   Copy,
   KeyRound,
@@ -17,11 +20,14 @@ import {
   RefreshCw,
   Search,
   ShieldCheck,
+  Sparkles,
   Ticket,
   Trash2,
+  Users,
   X,
 } from "lucide-react";
 import { toast } from "sonner";
+import type { AnalyticsSummary } from "@/lib/analytics";
 import type { AdminNotification, TrialSummary } from "@/lib/trials";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -39,6 +45,7 @@ export default function AdminDashboardPage() {
   const [trials, setTrials] = useState<TrialSummary[]>([]);
   const [notifications, setNotifications] = useState<AdminNotification[]>([]);
   const [unreadCount, setUnreadCount] = useState(0);
+  const [analytics, setAnalytics] = useState<AnalyticsSummary | null>(null);
   const [isLoadingTrials, setIsLoadingTrials] = useState(false);
   const [isCreating, setIsCreating] = useState(false);
 
@@ -71,9 +78,10 @@ export default function AdminDashboardPage() {
   const fetchTrials = useCallback(async () => {
     setIsLoadingTrials(true);
     try {
-      const [trialsRes, notifRes] = await Promise.all([
+      const [trialsRes, notifRes, analyticsRes] = await Promise.all([
         fetch("/api/admin/trials"),
         fetch("/api/admin/notifications"),
+        fetch("/api/admin/analytics"),
       ]);
       if (trialsRes.ok) {
         const data = (await trialsRes.json()) as { trials?: TrialSummary[] };
@@ -87,8 +95,12 @@ export default function AdminDashboardPage() {
         setNotifications(nData.notifications || []);
         setUnreadCount(nData.unreadCount || 0);
       }
+      if (analyticsRes.ok) {
+        const aData = (await analyticsRes.json()) as AnalyticsSummary;
+        setAnalytics(aData);
+      }
     } catch {
-      toast.error("Could not load trial keys.");
+      toast.error("Could not load admin dashboard data.");
     } finally {
       setIsLoadingTrials(false);
     }
@@ -159,6 +171,7 @@ export default function AdminDashboardPage() {
     await fetch("/api/admin", { method: "DELETE" });
     setIsUnlimited(false);
     setTrials([]);
+    setAnalytics(null);
     setLastCreatedBatch([]);
     toast.info("Signed out of admin mode.");
   };
@@ -557,6 +570,235 @@ export default function AdminDashboardPage() {
                 </CardContent>
               </Card>
             )}
+
+            {/* User & Usage Analytics */}
+            <section aria-label="User and usage analytics" className="space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-2">
+                  <BarChart3
+                    className="h-4 w-4 text-[#0A382C] dark:text-emerald-400"
+                    aria-hidden="true"
+                  />
+                  <h2 className="text-sm md:text-base font-bold text-[#0F172A] dark:text-slate-100">
+                    Students &amp; Usage Analytics
+                  </h2>
+                  <span className="text-xs text-slate-500 dark:text-slate-400">
+                    (Excludes your signed-in admin traffic)
+                  </span>
+                </div>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  disabled={isLoadingTrials}
+                  onClick={() => void fetchTrials()}
+                >
+                  <RefreshCw
+                    className={`h-3.5 w-3.5 ${isLoadingTrials ? "animate-spin" : ""}`}
+                    aria-hidden="true"
+                  />
+                  <span>Refresh Stats</span>
+                </Button>
+              </div>
+
+              {analytics && !analytics.configured ? (
+                <Card>
+                  <CardContent className="p-4 text-xs md:text-sm text-amber-800 dark:text-amber-300">
+                    Upstash Redis is not configured on this environment, so visitor and usage analytics are paused.
+                  </CardContent>
+                </Card>
+              ) : (
+                <>
+                  <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+                    <Card>
+                      <CardContent className="p-4">
+                        <div className="flex items-center justify-between gap-2">
+                          <p className="text-xs md:text-sm font-semibold text-slate-500 dark:text-slate-400">
+                            Unique Visitors
+                          </p>
+                          <Users className="h-4 w-4 text-[#0A382C] dark:text-emerald-400" aria-hidden="true" />
+                        </div>
+                        <p className="mt-1 text-2xl font-bold text-[#0F172A] dark:text-slate-100">
+                          {analytics ? analytics.totalUniqueVisitors : "—"}
+                        </p>
+                        <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+                          Today: {analytics ? analytics.todayUniqueVisitors : "—"} · 7d:{" "}
+                          {analytics ? analytics.weekUniqueVisitors : "—"}
+                        </p>
+                      </CardContent>
+                    </Card>
+
+                    <Card>
+                      <CardContent className="p-4">
+                        <div className="flex items-center justify-between gap-2">
+                          <p className="text-xs md:text-sm font-semibold text-slate-500 dark:text-slate-400">
+                            Active Writers
+                          </p>
+                          <Activity className="h-4 w-4 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
+                        </div>
+                        <p className="mt-1 text-2xl font-bold text-emerald-700 dark:text-emerald-400">
+                          {analytics ? analytics.totalActiveUsers : "—"}
+                        </p>
+                        <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+                          Today: {analytics ? analytics.todayActiveUsers : "—"} · 7d:{" "}
+                          {analytics ? analytics.weekActiveUsers : "—"}
+                        </p>
+                      </CardContent>
+                    </Card>
+
+                    <Card>
+                      <CardContent className="p-4">
+                        <div className="flex items-center justify-between gap-2">
+                          <p className="text-xs md:text-sm font-semibold text-slate-500 dark:text-slate-400">
+                            Essays Evaluated
+                          </p>
+                          <Sparkles className="h-4 w-4 text-indigo-600 dark:text-indigo-400" aria-hidden="true" />
+                        </div>
+                        <p className="mt-1 text-2xl font-bold text-indigo-700 dark:text-indigo-400">
+                          {analytics ? analytics.totals.evaluations : "—"}
+                        </p>
+                        <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+                          Today: {analytics ? analytics.today.evaluations : "—"} · Free:{" "}
+                          {analytics ? analytics.totals.evalsFree : "—"} · Trial:{" "}
+                          {analytics ? analytics.totals.evalsTrial : "—"}
+                        </p>
+                      </CardContent>
+                    </Card>
+
+                    <Card>
+                      <CardContent className="p-4">
+                        <div className="flex items-center justify-between gap-2">
+                          <p className="text-xs md:text-sm font-semibold text-slate-500 dark:text-slate-400">
+                            Photos Scanned
+                          </p>
+                          <Camera className="h-4 w-4 text-amber-600 dark:text-amber-400" aria-hidden="true" />
+                        </div>
+                        <p className="mt-1 text-2xl font-bold text-amber-700 dark:text-amber-400">
+                          {analytics
+                            ? analytics.totals.scansEssay + analytics.totals.scansTopic
+                            : "—"}
+                        </p>
+                        <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+                          Today: {analytics ? analytics.today.scans : "—"} · Essays:{" "}
+                          {analytics ? analytics.totals.scansEssay : "—"} · Topics:{" "}
+                          {analytics ? analytics.totals.scansTopic : "—"}
+                        </p>
+                      </CardContent>
+                    </Card>
+                  </div>
+
+                  {analytics && (
+                    <div className="grid gap-4 lg:grid-cols-12">
+                      <Card className="lg:col-span-7">
+                        <CardHeader className="pb-2">
+                          <CardTitle className="text-sm">
+                            Last 7 Days Activity (Algeria Time)
+                          </CardTitle>
+                        </CardHeader>
+                        <CardContent className="space-y-2">
+                          {(() => {
+                            const maxUv = Math.max(
+                              1,
+                              ...analytics.dailySeries.map((d) => d.uniqueVisitors)
+                            );
+                            return analytics.dailySeries.map((day, idx) => {
+                              const isToday = idx === analytics.dailySeries.length - 1;
+                              const barWidth = Math.round((day.uniqueVisitors / maxUv) * 100);
+                              return (
+                                <div
+                                  key={day.date}
+                                  className="grid grid-cols-[5.5rem_1fr_auto] items-center gap-3 text-xs"
+                                >
+                                  <span
+                                    className={
+                                      isToday
+                                        ? "font-bold text-[#0A382C] dark:text-emerald-400"
+                                        : "font-medium text-slate-600 dark:text-slate-400"
+                                    }
+                                  >
+                                    {isToday ? "Today" : day.date.slice(5)}
+                                  </span>
+                                  <div className="h-2.5 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
+                                    <div
+                                      className="h-full rounded-full bg-[#0A382C] transition-all dark:bg-emerald-500"
+                                      style={{ width: `${barWidth}%` }}
+                                    />
+                                  </div>
+                                  <span className="text-right text-slate-600 dark:text-slate-300">
+                                    <strong>{day.uniqueVisitors}</strong> visitors ·{" "}
+                                    <strong>{day.evaluations}</strong> evals ·{" "}
+                                    <strong>{day.scans}</strong> scans
+                                  </span>
+                                </div>
+                              );
+                            });
+                          })()}
+                        </CardContent>
+                      </Card>
+
+                      <Card className="lg:col-span-5">
+                        <CardHeader className="pb-2">
+                          <CardTitle className="text-sm">
+                            Evaluations by Year &amp; Stream
+                          </CardTitle>
+                        </CardHeader>
+                        <CardContent className="space-y-4 text-xs">
+                          <div className="grid grid-cols-3 gap-2">
+                            {(["3AS", "2AS", "1AS"] as const).map((yr) => (
+                              <div
+                                key={yr}
+                                className="rounded-lg border border-slate-200 bg-slate-50/80 px-3 py-2 text-center dark:border-slate-800 dark:bg-slate-800/60"
+                              >
+                                <p className="font-semibold text-slate-500 dark:text-slate-400">
+                                  {yr}
+                                </p>
+                                <p className="mt-0.5 text-base font-bold text-[#0F172A] dark:text-slate-100">
+                                  {analytics.byYear[yr]}
+                                </p>
+                              </div>
+                            ))}
+                          </div>
+
+                          <div className="space-y-1.5">
+                            {(
+                              [
+                                ["SCI_TECH", "Scientific / Tech"],
+                                ["LETTRES_PHILO", "Lettres & Philo"],
+                                ["LANGUES", "Langues Étrangères"],
+                                ["GESTION", "Gestion & Économie"],
+                              ] as const
+                            ).map(([key, name]) => {
+                              const count = analytics.byBranch[key];
+                              const totalBranch = Math.max(
+                                1,
+                                analytics.byBranch.SCI_TECH +
+                                  analytics.byBranch.LETTRES_PHILO +
+                                  analytics.byBranch.LANGUES +
+                                  analytics.byBranch.GESTION
+                              );
+                              const pct = Math.round((count / totalBranch) * 100);
+                              return (
+                                <div key={key} className="space-y-1">
+                                  <div className="flex items-center justify-between text-slate-600 dark:text-slate-300">
+                                    <span>{name}</span>
+                                    <span className="font-semibold">{count}</span>
+                                  </div>
+                                  <div className="h-1.5 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
+                                    <div
+                                      className="h-full rounded-full bg-indigo-600 dark:bg-indigo-400"
+                                      style={{ width: `${count > 0 ? Math.max(4, pct) : 0}%` }}
+                                    />
+                                  </div>
+                                </div>
+                              );
+                            })}
+                          </div>
+                        </CardContent>
+                      </Card>
+                    </div>
+                  )}
+                </>
+              )}
+            </section>
 
             {/* Summary Stats */}
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">

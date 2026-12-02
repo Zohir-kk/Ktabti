@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { BookMarked, CheckCircle2, Sparkles } from "lucide-react";
+import { getOrCreateVisitorId } from "@/lib/utils";
 import { useEssayCoach } from "@/hooks/useEssayCoach";
 import { Navbar } from "@/components/layout/Navbar";
 import { PromptSelector } from "@/components/editor/PromptSelector";
@@ -54,6 +55,22 @@ export default function HomePage() {
 
   const resultsRef = useRef<HTMLElement | null>(null);
   const wasLoadingRef = useRef(false);
+
+  useEffect(() => {
+    try {
+      if (window.sessionStorage.getItem("ktabti:visit:pinged")) return;
+      window.sessionStorage.setItem("ktabti:visit:pinged", "1");
+    } catch {
+      // Proceed even if sessionStorage is unavailable
+    }
+
+    const visitorId = getOrCreateVisitorId();
+    void fetch("/api/analytics/visit", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ visitorId }),
+    }).catch(() => {});
+  }, []);
 
   useEffect(() => {
     if (isLoading && !wasLoadingRef.current && window.innerWidth < 1024) {
@@ -147,7 +164,7 @@ export default function HomePage() {
                   <ol className="mt-4 grid w-full max-w-md sm:max-w-2xl lg:max-w-md grid-cols-1 gap-2.5 text-left text-xs sm:grid-cols-3 sm:text-sm lg:grid-cols-1 lg:text-[15px] text-slate-600 dark:text-slate-300">
                     <li className="rounded-xl bg-slate-100/80 px-3.5 py-2.5 dark:bg-slate-800/70">
                       <span className="font-bold text-[#0A382C] dark:text-emerald-400">1.</span>{" "}
-                      Pick an <strong>Exam Topic</strong> (or paste / scan your own)
+                      Pick an <strong>Exam Topic</strong> (optional — or jump straight to step 2)
                     </li>
                     <li className="rounded-xl bg-slate-100/80 px-3.5 py-2.5 dark:bg-slate-800/70">
                       <span className="font-bold text-[#0A382C] dark:text-emerald-400">2.</span>{" "}

@@ -8,10 +8,21 @@ const hasUpstashEnv = Boolean(
 let redisInstance: Redis | null = null;
 let evaluateLimiter: Ratelimit | null = null;
 let transcribeLimiter: Ratelimit | null = null;
+let trialTranscribeLimiter: Ratelimit | null = null;
 let otpLimiter: Ratelimit | null = null;
+let adminLimiter: Ratelimit | null = null;
+let warnedMissingRedis = false;
 
 function getLimiters() {
-  if (!hasUpstashEnv) return null;
+  if (!hasUpstashEnv) {
+    if (!warnedMissingRedis && process.env.NODE_ENV === "production") {
+      warnedMissingRedis = true;
+      console.error(
+        "[security] UPSTASH_REDIS_REST_URL / UPSTASH_REDIS_REST_TOKEN are missing in production — rate limiting is disabled!"
+      );
+    }
+    return null;
+  }
   if (!redisInstance) {
     redisInstance = Redis.fromEnv();
   }
@@ -31,6 +42,14 @@ function getLimiters() {
       analytics: true,
     });
   }
+  if (!trialTranscribeLimiter) {
+    trialTranscribeLimiter = new Ratelimit({
+      redis: redisInstance,
+      limiter: Ratelimit.slidingWindow(30, "24 h"),
+      prefix: "ktabti:ocr:trial",
+      analytics: true,
+    });
+  }
   if (!otpLimiter) {
     otpLimiter = new Ratelimit({
       redis: redisInstance,
@@ -39,16 +58,41 @@ function getLimiters() {
       analytics: true,
     });
   }
-  return { evaluateLimiter, transcribeLimiter, otpLimiter };
+  if (!adminLimiter) {
+    adminLimiter = new Ratelimit({
+      redis: redisInstance,
+      limiter: Ratelimit.slidingWindow(5, "15 m"),
+      prefix: "ktabti:admin:auth",
+      analytics: true,
+    });
+  }
+  return {
+    evaluateLimiter,
+    transcribeLimiter,
+    trialTranscribeLimiter,
+    otpLimiter,
+    adminLimiter,
+  };
 }
 
+function firstIpFromHeader(value: string | null): string | null {
+  if (!value) return null;
+  const first = value.split(",")[0]?.trim();
+  return first || null;
+}
+
+/**
+ * Prefers platform-verified edge headers (x-vercel-forwarded-for / cf-connecting-ip)
+ * so clients cannot spoof X-Forwarded-For to bypass IP rate limits.
+ */
 export function getClientIp(req: Request): string {
-  const forwarded = req.headers.get("x-forwarded-for");
-  if (forwarded) {
-    const first = forwarded.split(",")[0]?.trim();
-    if (first) return first;
-  }
-  return req.headers.get("x-real-ip")?.trim() || "127.0.0.1";
+  return (
+    firstIpFromHeader(req.headers.get("x-vercel-forwarded-for")) ||
+    firstIpFromHeader(req.headers.get("cf-connecting-ip")) ||
+    firstIpFromHeader(req.headers.get("x-real-ip")) ||
+    firstIpFromHeader(req.headers.get("x-forwarded-for")) ||
+    "127.0.0.1"
+  );
 }
 
 export async function verifyTurnstileToken(
@@ -90,8 +134,15 @@ export interface RateLimitCheck {
   reset: number;
 }
 
+export type RateLimitKind =
+  | "evaluate"
+  | "transcribe"
+  | "trial_transcribe"
+  | "otp"
+  | "admin";
+
 export async function checkRateLimit(
-  kind: "evaluate" | "transcribe" | "otp",
+  kind: RateLimitKind,
   identifier: string,
   isUnlimited = false
 ): Promise<RateLimitCheck> {
@@ -106,21 +157,24 @@ export async function checkRateLimit(
 
   const limiters = getLimiters();
   if (!limiters) {
+    const fallbackLimit =
+      kind === "admin" ? 5 : kind === "trial_transcribe" ? 30 : 10;
     return {
       success: true,
-      limit: 10,
-      remaining: 10,
+      limit: fallbackLimit,
+      remaining: fallbackLimit,
       reset: Date.now() + 86_400_000,
     };
   }
 
-  const limiter =
-    kind === "evaluate"
-      ? limiters.evaluateLimiter
-      : kind === "transcribe"
-        ? limiters.transcribeLimiter
-        : limiters.otpLimiter;
-  const result = await limiter.limit(identifier);
+  const limiterMap: Record<RateLimitKind, Ratelimit> = {
+    evaluate: limiters.evaluateLimiter,
+    transcribe: limiters.transcribeLimiter,
+    trial_transcribe: limiters.trialTranscribeLimiter,
+    otp: limiters.otpLimiter,
+    admin: limiters.adminLimiter,
+  };
+  const result = await limiterMap[kind].limit(identifier);
   return {
     success: result.success,
     limit: result.limit,

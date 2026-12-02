@@ -33,8 +33,9 @@ export function PromptSelector({
   onCustomPromptChange,
   disabled = false,
 }: PromptSelectorProps) {
-  const activePrompt =
-    prompts.find((p) => p.id === selectedPromptId) || prompts[0];
+  const activePrompt = selectedPromptId
+    ? prompts.find((p) => p.id === selectedPromptId)
+    : undefined;
 
   const dialogRef = useRef<HTMLDialogElement | null>(null);
   const [draftCustomPrompt, setDraftCustomPrompt] = useState(customPromptText);
@@ -135,7 +136,10 @@ export function PromptSelector({
               htmlFor="topic-select"
               className="text-sm md:text-base font-bold text-[#0F172A] dark:text-slate-100"
             >
-              1. Exam Topic
+              1. Exam Topic{" "}
+              <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
+                (Optional)
+              </span>
             </label>
           </div>
 
@@ -185,7 +189,7 @@ export function PromptSelector({
               }`}
             >
               <option value="">
-                Tap to pick an exam topic (or paste / scan your own)...
+                Optional: pick an exam topic (or paste / scan your own)...
               </option>
               {prompts.map((p) => (
                 <option key={p.id} value={p.id}>
