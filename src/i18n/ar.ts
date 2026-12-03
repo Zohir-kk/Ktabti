@@ -1,0 +1,364 @@
+import type { Messages } from "@/i18n/types";
+
+export const arMessages: Messages = {
+  locale: "ar",
+  skipToWorkspace: "انتقل إلى مساحة الكتابة",
+  navbar: {
+    subtitle: "مدرّب التعبير الكتابي للثانوي والباك",
+    yearLabel: "السنة",
+    yearAriaLabel: "السنة الدراسية",
+    streamLabel: "الشعبة",
+    streamAriaLabel: "الشعبة الدراسية",
+    year3asLabel: "3AS (باك)",
+    pointsShort: "ن",
+    darjaOnShort: "الدارجة: مفعلة",
+    darjaOffShort: "إنجليزية فقط",
+    darjaLabel: "الدارجة",
+    on: "مفعلة",
+    off: "معطلة",
+    darjaTitlePrefix: "الشرح بالدارجة",
+    adminKeys: "الإدارة والمفاتيح",
+    adminShort: "الإدارة",
+    adminTitle: "فتح لوحة مفاتيح التجربة والإدارة",
+    logOff: "خروج",
+    logOffTitle: "تسجيل الخروج من وضع الإدارة",
+    logOffSuccess: "تم تسجيل الخروج من وضع الإدارة.",
+    logOffError: "تعذّر تسجيل الخروج من وضع الإدارة.",
+    switchLangLabel: "EN",
+    switchLangTitle: "Switch interface to English",
+  },
+  branches: {
+    SCI_TECH: {
+      label: "علوم تجريبية / رياضيات / تقني رياضي",
+      firstYearLabel: "جذع مشترك علوم وتكنولوجيا",
+    },
+    GESTION: {
+      label: "تسيير واقتصاد",
+    },
+    LETTRES_PHILO: {
+      label: "آداب وفلسفة",
+      firstYearLabel: "جذع مشترك آداب",
+    },
+    LANGUES: {
+      label: "لغات أجنبية",
+    },
+  },
+  theme: {
+    toggleTitle: "تبديل المظهر الفاتح/الداكن",
+    switchToDark: "التبديل إلى المظهر الداكن",
+    switchToLight: "التبديل إلى المظهر الفاتح",
+  },
+  tutorial: {
+    openAriaLabel: "فتح الدليل السريع",
+    openTitle: "كيف يعمل كتبتي",
+    closeAriaLabel: "إغلاق الدليل",
+    quickGuidePrefix: "دليل سريع",
+    stepsAriaLabel: "خطوات الدليل",
+    skip: "تخطي",
+    back: "السابق",
+    next: "التالي",
+    trySample: "جرّب مقالاً نموذجياً",
+    startWriting: "ابدأ الكتابة",
+    steps: [
+      {
+        title: "اختر السنة والشعبة",
+        badge: "الخطوة 1 من 4",
+        english:
+          "حدّد مستواك الثانوي (1AS أو 2AS أو 3AS باك) وشعبتك من الأعلى، ليضبط كتبتي سلّم التنقيط الرسمي (/5 أو /6) وعدد الكلمات المطلوب تلقائياً.",
+        darja:
+          "خير العام تاعك (1AS، 2AS ولا 3AS الباك) والشعبة من الفوق، باش Ktabti يصححلك على حساب سلم التنقيط الرسمي (5/ ولا 6/).",
+      },
+      {
+        title: "موضوع الامتحان (اختياري)",
+        badge: "الخطوة 2 من 4",
+        english:
+          'اختر موضوعاً من البرنامج الدراسي في "1. موضوع الامتحان"، أو الصق/صوّر ورقة الاختبار، أو تجاوز هذه الخطوة لتصحيح مقالتك مباشرة.',
+        darja:
+          "تقدر تخير موضوع، تلصق ولا تصور ورقة الاختبار، ولا تفوت هاد المرحلة وتكتب مقالتك مباشرة وKtabti يصححلك على حسب واش فهم من النص.",
+      },
+      {
+        title: "اكتب أو صوّر ورقة الكراس",
+        badge: "الخطوة 3 من 4",
+        english:
+          'اكتب مسودتك مباشرة في المحرر، أو اضغط "مسح صورة" لتصوير كراسك بالهاتف، أو الصق لقطة شاشة بـ Ctrl+V على الحاسوب.',
+        darja:
+          "اكتب المقالة تاعك مباشرة، ولا صور الورقة تاع الكراس بالهاتف (Scan Photo) ولا دير Paste لصورة في البيسي.",
+      },
+      {
+        title: "طبّق التحسينات وارفع علامتك",
+        badge: "الخطوة 4 من 4",
+        english:
+          'بعد التقييم، اضغط على العبارات الملوّنة لتطبيق التصحيحات المناسبة لمستواك، وأضف أدوات الربط، ثم أعد التقييم لترى علامتك ترتفع.',
+        darja:
+          "كي يخرجلك التصحيح، اضغط على الكلمات الملونة باش تشوف الشرح بالدارجة وتبدلهم بضغطة وحدة، ومن بعد عاود التصحيح وشوف النقطة تطلع!",
+      },
+    ],
+  },
+  trial: {
+    buttonLabel: "مفتاح التجربة",
+    activePrefix: "تجربة",
+    unlimited: "غير محدود",
+    logOff: "خروج",
+    logOffTitle: "إنهاء جلسة المفتاح التجريبي",
+    activeTitle: "مفتاح التجربة المفعّل",
+    activateTitle: "تفعيل مفتاح التجربة",
+    activeSubtitle: "مفتاح التجربة الخاص بك مرتبط ببريدك الإلكتروني.",
+    activateSubtitle:
+      "أدخل مفتاح التجربة وبريدك الإلكتروني لفتح التقييمات فوراً.",
+    closeModalAria: "إغلاق النافذة",
+    keyLabel: "المفتاح",
+    emailLabel: "البريد",
+    remainingLabel: "المتبقي",
+    evaluationsUnit: "تقييمات",
+    expiresLabel: "ينتهي في",
+    close: "إغلاق",
+    trialKeyInputLabel: "مفتاح التجربة",
+    emailInputLabel: "بريدك الإلكتروني",
+    cancel: "إلغاء",
+    activating: "جارٍ التفعيل...",
+    activate: "تفعيل المفتاح",
+    activateError: "تعذّر تفعيل مفتاح التجربة.",
+    activateSuccess: "تم تفعيل مفتاح التجربة وربطه ببريدك!",
+    networkError: "خطأ في الشبكة أثناء تفعيل المفتاح.",
+    deactivateSuccess: "تم إلغاء تفعيل مفتاح التجربة على هذا المتصفح.",
+    deactivateError: "تعذّر إلغاء تفعيل المفتاح.",
+  },
+  promptSelector: {
+    heading: "1. موضوع الامتحان",
+    optional: "(اختياري)",
+    useCurriculumTopic: "اختر من البرنامج",
+    scanTopic: "مسح الموضوع",
+    readingTopic: "جارٍ قراءة الموضوع...",
+    scanTopicTitle: "التقط أو ارفع صورة لموضوع التعبير الكتابي",
+    scanTopicAria: "التقاط أو رفع صورة موضوع الامتحان",
+    editCustomTopic: "تعديل الموضوع المخصّص",
+    pasteOwnTopic: "لصق موضوع خاص",
+    selectPlaceholder:
+      "اختياري: اختر موضوعاً من البرنامج ({count} متاح) أو الصق / صوّر موضوعك...",
+    readingTopicStatus: "جارٍ قراءة موضوع الامتحان من الصورة...",
+    customTopicBadge: "موضوعك المخصّص",
+    targetPrefix: "الطول المطلوب",
+    layoutTipPrefix: "الهيكلة",
+    showNotes: "إظهار الأفكار المساعدة",
+    hideNotes: "إخفاء الأفكار المساعدة",
+    cheatSheetHeading: "دليل بنية النص السريع حسب النوع",
+    modalTitle: "ألصق أو امسح موضوع الامتحان",
+    modalSubtitle:
+      "اكتب أو ألصق (نصاً أو لقطة شاشة) أو صوّر أي موضوع للتعبير الكتابي.",
+    closeModalAria: "إغلاق النافذة",
+    modalTextareaLabel: "تعليمات الموضوع",
+    scanTopicInsideLabel: "مسح صورة الموضوع",
+    scanTopicInsideTitle: "صوّر أو ارفع أو الصق (Ctrl+V) صورة لموضوع الامتحان",
+    scanTopicInsideAria: "التقاط أو رفع صورة موضوع الامتحان داخل المحرر",
+    modalPlaceholder:
+      "مثال: Write an article of about 80 to 120 words explaining the role of youth in fighting corruption... (أو الصق/صوّر ورقة الموضوع)",
+    cancel: "إلغاء",
+    useThisPrompt: "اعتماد هذا الموضوع",
+  },
+  layouts: {
+    article: {
+      label: "مقال صحفي / مجلة (Article)",
+      structure:
+        "عنوان جذاب + مقدمة (تمهيد + إشكالية) + فقرات العرض (حجج وأمثلة) + خاتمة (ملخص أو دعوة للعمل).",
+    },
+    essay: {
+      label: "مقالة / إنشاء (Composition / Essay)",
+      structure:
+        "عنوان (اختياري) + مقدمة + 2–3 فقرات عرض (باستعمال الروابط مثل First, Moreover, However) + خاتمة.",
+    },
+    speech: {
+      label: "خطاب جماهيري (Public Speech)",
+      structure:
+        "تحية الجمهور (Ladies and gentlemen, / Dear classmates,) + مقدمة (الهدف) + عرض إقناعي (بضمير الجمع we/us) + ختام (Thank you for your attention.).",
+    },
+    formal_letter: {
+      label: "رسالة رسمية (Formal Letter)",
+      structure:
+        "بيانات المرسل والمستقبل + Dear Sir/Madam, + غرض الرسالة + التفاصيل + خاتمة رسمية (Yours faithfully / Yours sincerely).",
+    },
+    charter_guide: {
+      label: "ميثاق / دليل إرشادي (Charter / Guide)",
+      structure:
+        "عنوان + جملة تمهيدية قصيرة + قائمة مرقمة أو نقطية باستعمال أفعال الإلزام والنصح (must, mustn't, should, have to).",
+    },
+    informal_letter: {
+      label: "بريد إلكتروني غير رسمي / رسالة نصح",
+      structure:
+        "تحية ودية (Dear [Name],) + افتتاحية لطيفة + فقرات الخبر أو النصيحة + ختام دافئ (Best wishes, / Write back soon,).",
+    },
+    report: {
+      label: "تقرير استبيان / علمي / شركة (Report)",
+      structure:
+        "عنوان واضح + الهدف (Aim / Scope) + النتائج أو الأدوات والخطوات + الاستنتاج والتوصيات.",
+    },
+    narrative: {
+      label: "قصة سردية / مراجعة كتاب أو فيلم",
+      structure:
+        "عنوان + الزمان والمكان والشخصيات (Past Simple و Past Continuous للقصص) + تسلسل الأحداث + العبرة أو التقييم.",
+    },
+  },
+  photoUpload: {
+    defaultLabel: "مسح صورة",
+    defaultLoadingLabel: "جارٍ القراءة...",
+    defaultTitle: "التقط أو ارفع أو الصق (Ctrl+V) صورة لمقالتك",
+    defaultAriaLabel: "رفع صورة لمقال مكتوب بخط اليد",
+    invalidImageType: "يرجى اختيار ملف صورة (JPG أو PNG أو WebP).",
+    decodeError: "تعذّرت قراءة ملف الصورة. جرّب صورة JPG أو PNG.",
+    uploadFailed:
+      "فشل رفع الصورة (خطأ {status}). تحقّق من الخادم وأعد المحاولة.",
+    networkError: "تعذّر الاتصال بخدمة قراءة الصور. تأكّد من الشبكة وأعد المحاولة.",
+    essaySuccess:
+      "تم استخراج النص من الصورة! راجعه للتأكد من الكلمات ثم اضغط تقييم المقال.",
+    essayUnreadable:
+      "تعذّرت قراءة مقال إنجليزي واضح من الصورة. جرّب إضاءة أفضل أو تصويراً أقرب.",
+    topicSuccess:
+      "تم مسح الموضوع! راجع النص وعدّله عند الحاجة قبل الكتابة.",
+    topicUnreadable:
+      "تعذّرت قراءة موضوع اختبار إنجليزي من الصورة. جرّب إضاءة أفضل أو تصويراً أقرب.",
+  },
+  writingCanvas: {
+    viewModeAria: "وضع عرض المحرر",
+    writeEditTab: "كتابة / تعديل",
+    highlightsTab: "الملاحظات الملوّنة",
+    loadSample: "تحميل نموذج",
+    loadSampleForTopicTitle: "تحميل مسودة طالب نموذجية لهذا الموضوع",
+    loadSampleCycleTitle: "تحميل والتنقل بين مواضيع ومسودات نموذجية لشعبتك",
+    clear: "مسح",
+    clearAria: "مسح مسودة المقال",
+    readingHandwriting: "جارٍ قراءة الخط أو النص من صورتك...",
+    editorLabel: "2. اكتب مقالتك بالإنجليزية أو صوّر ورقة الكراس",
+    pasteTip: "تلميح: الصق صورة بـ Ctrl+V",
+    placeholder:
+      "ابدأ بكتابة تعبيرك الكتابي بالإنجليزية هنا، أو ارفع صورة لورقتك، أو الصق (Ctrl+V) لقطة شاشة...",
+    wordSingular: "كلمة",
+    wordPlural: "كلمات",
+    targetRange: "الهدف {min}–{max}",
+    sentenceSingular: "جملة",
+    sentencePlural: "جمل",
+    stopGrading: "إيقاف التصحيح",
+    evaluateEssay: "تقييم المقال",
+    reevaluateDraft: "إعادة تقييم المسودة",
+  },
+  interactiveText: {
+    legendPrefix: "اضغط على العبارات الملوّنة لعرض الاقتراحات:",
+    suggestionAria: "اقتراح {label}: {phrase}",
+    issueLabels: {
+      basic_vocab: "المفردات",
+      grammar: "القواعد",
+      coherence: "الانسجام",
+      spelling: "الإملاء",
+      punctuation: "الترقيم",
+    },
+  },
+  emptyState: {
+    title: "جاهز لتصحيح مقالتك",
+    subtitle:
+      "احصل على تقييم رسمي لمستوى {year} مع تصحيحات واضحة ونصائح أستاذ بالدارجة في 3 خطوات بسيطة:",
+    step1Title: "موضوع الامتحان",
+    step1Rest: "(اختياري — أو انتقل مباشرة للخطوة 2)",
+    step2Before: "اكتب مسودتك بالإنجليزية أو اضغط",
+    step2Strong: "مسح صورة",
+    step2After: "",
+    step3Before: "اضغط",
+    step3Strong: "تقييم المقال",
+    step3After: "للحصول على العلامة والنصائح",
+  },
+  scorecard: {
+    title: "بطاقة التنقيط الرسمية",
+    grading: "جارٍ التصحيح...",
+    streamChangedBadge: "تغيّرت الشعبة — أعد التقييم",
+    estimatedScore: "علامتك التقديرية",
+    appliedFixSingularPrompt: "تم تطبيق تصحيح واحد — حدّث علامتك الآن!",
+    appliedFixesPluralPrompt: "تم تطبيق {count} تصحيحات — حدّث علامتك الآن!",
+    editedDraftPrompt: "قمت بتعديل مسودتك — اضغط لتحديث علامتك.",
+    updateScore: "تحديث العلامة",
+    criteria: {
+      relevance: "الملاءمة والشكل (Relevance)",
+      coherence: "الانسجام والروابط (Coherence)",
+      language: "سلامة اللغة والقواعد (Language)",
+      vocabulary: "ثراء المفردات (Vocabulary)",
+    },
+    strengthLabel: "نقاط القوة في مقالك:",
+    primaryFocusLabel: "أهم نقطة للتحسين:",
+    darjaNoteLabel: "نصيحة الأستاذ (بالدارجة):",
+  },
+  upgradeCard: {
+    ignoredBadge: "تم التجاهل",
+    restore: "استرجاع",
+    applied: "تم التطبيق",
+    ignore: "تجاهل",
+    ignoreAria: "تجاهل الاقتراح للعبارة {phrase}",
+    originalLabel: "الأصل:",
+    tapToApply: "اضغط على بديل لتطبيقه",
+    editedManually: "عُدّلت يدوياً — اضغط للنسخ",
+    apply: "تطبيق",
+    copied: "تم نسخ البديل إلى الحافظة.",
+    copyFailed: "تعذّر نسخ البديل.",
+  },
+  feedbackList: {
+    suggestedUpgradesTitle: "التحسينات المقترحة ({count})",
+    progressSummary: "تم تطبيق {resolved}/{total}{ignoredSuffix}",
+    ignoredSuffix: " · تم تجاهل {ignored}",
+    noMajorMistakesTitle: "عمل رائع! لم يتم رصد أخطاء كبيرة.",
+    noMajorMistakesBody: "قواعدك وروابطك ومفرداتك متناسقة جيداً مع شعبتك.",
+  },
+  linkersBank: {
+    title: "روابط مقترحة لتقوية الانسجام",
+    subtitle: "اضغط للإدراج أو النسخ",
+    insertTitle: 'إدراج "{linker}" في المسودة',
+    copyTitle: "نسخ",
+    copyAria: "نسخ الرابط {linker}",
+    copiedToast: 'تم نسخ "{linker}"',
+    copyErrorToast: "تعذّر النسخ إلى الحافظة.",
+  },
+  coachToasts: {
+    incompleteEvaluation: "ردّ التقييم غير مكتمل. يرجى المحاولة مجدداً.",
+    evaluationReady: "التقييم جاهز! راجع التحسينات المقترحة.",
+    dailyLimitReached:
+      "بلغت الحد اليومي المجاني (10 تقييمات/يوم). حاول غداً أو فعّل مفتاح تجربة.",
+    evaluationErrorFallback: "تعذّر تقييم مقالتك.",
+    minCharsError: "اكتب بضع جمل أولاً (30 حرفاً على الأقل).",
+    phraseNotFound:
+      "تعذّر إيجاد هذه العبارة كما هي — ربما قمت بتعديلها مسبقاً.",
+    upgradeApplied: "تم تطبيق التحسين على مسودتك!",
+    suggestionIgnored: "تم تجاهل الاقتراح.",
+    linkerInserted: 'تم إدراج "{linker}" في مسودتك',
+    sampleLoaded:
+      'تم تحميل النموذج: "{title}". اضغط تقييم المقال لتجربة التصحيح.',
+  },
+  userFeedback: {
+    navButtonLabel: "أرسل رأيك",
+    navButtonTitle: "أرسل رأيك أو ملاحظتك أو أبلغ عن مشكلة",
+    footerPrompt: "هل لديك اقتراح، ملاحظة، أو مشكلة واجهتك في الموقع؟",
+    footerButton: "أرسل رأيك للأستاذ",
+    modalTitle: "شاركنا رأيك وملاحظاتك",
+    modalSubtitle:
+      "اكتب للأستاذ ما أعجبك، أو اقترح مواضيع جديدة، أو أبلغ عن أي خلل.",
+    closeModalAria: "إغلاق نافذة الملاحظات",
+    ratingLabel: "تقييمك للتطبيق",
+    ratingOptional: "(اختياري)",
+    starAria: "تقييم {star} من 5 نجوم",
+    categoryLabel: "نوع الرسالة",
+    categories: {
+      suggestion: "اقتراح",
+      bug: "مشكلة تقنية",
+      praise: "إعجاب / شكر",
+      other: "أخرى",
+    },
+    messageLabel: "رسالتك",
+    messagePlaceholder:
+      "اكتب اقتراحك أو ملاحظتك هنا (بالعربية أو الدارجة أو الإنجليزية أو الفرنسية)...",
+    nameLabel: "الاسم",
+    namePlaceholder: "مثال: أمين",
+    contactLabel: "البريد أو التواصل",
+    contactPlaceholder: "اختياري — إذا أردت رداً",
+    optionalHint: "(اختياري)",
+    cancel: "إلغاء",
+    submit: "إرسال الملاحظة",
+    submitting: "جارٍ الإرسال...",
+    successToast: "شكراً لك! تم إرسال ملاحظتك إلى الأستاذ بنجاح.",
+    errorToast: "تعذّر إرسال الملاحظة. يرجى المحاولة مجدداً.",
+    networkErrorToast: "حدث خطأ في الشبكة أثناء إرسال الملاحظة.",
+    minLengthHint: "يرجى كتابة 5 أحرف على الأقل.",
+  },
+};

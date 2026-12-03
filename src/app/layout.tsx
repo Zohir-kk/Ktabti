@@ -23,7 +23,7 @@ export const metadata: Metadata = {
 };
 
 const COLOR_SCHEME_INIT_SCRIPT =
-  'try{var s=localStorage.getItem("color-scheme");if(s==="light"||s==="dark"){var m=document.querySelector(\'meta[name="color-scheme"]\');if(m)m.content=s;}}catch(e){}';
+  'try{var s=localStorage.getItem("color-scheme");if(s==="light"||s==="dark"){var m=document.querySelector(\'meta[name="color-scheme"]\');if(m)m.content=s;}var p=location.pathname;if(p==="/ar"||p.indexOf("/ar/")===0){document.documentElement.dir="rtl";document.documentElement.lang="ar";}}catch(e){}';
 
 export default function RootLayout({
   children,

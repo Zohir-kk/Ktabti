@@ -2,26 +2,9 @@
 
 import { useCallback, useState } from "react";
 import { toast } from "sonner";
+import { formatMessage, useLocale } from "@/components/providers/LocaleContext";
 import { compressImageToDataUrl, getOrCreateVisitorId } from "@/lib/utils";
 import type { TranscribeMode, TranscribeResult } from "@/schemas/evaluation";
-
-const TRANSCRIBE_COPY: Record<
-  TranscribeMode,
-  { success: string; unreadable: string }
-> = {
-  essay: {
-    success:
-      "Image transcribed! Review the text for any misreads, then click Evaluate.",
-    unreadable:
-      "Could not read an English essay from this image. Try better lighting or a closer shot.",
-  },
-  topic: {
-    success:
-      "Topic scanned! Review the prompt text and trim if needed before writing.",
-    unreadable:
-      "Could not read an English exam topic from this image. Try better lighting or a closer shot.",
-  },
-};
 
 /**
  * Shared client hook for compressing an image file (uploaded, captured, or pasted)
@@ -31,13 +14,20 @@ export function usePhotoTranscribe(
   onTranscribed: (text: string) => void,
   mode: TranscribeMode = "essay"
 ) {
+  const { messages } = useLocale();
+  const { photoUpload } = messages;
   const [isTranscribing, setIsTranscribing] = useState(false);
-  const copy = TRANSCRIBE_COPY[mode];
+  const successCopy =
+    mode === "essay" ? photoUpload.essaySuccess : photoUpload.topicSuccess;
+  const unreadableCopy =
+    mode === "essay"
+      ? photoUpload.essayUnreadable
+      : photoUpload.topicUnreadable;
 
   const transcribeFile = useCallback(
     async (file: File) => {
       if (!file.type.startsWith("image/")) {
-        toast.error("Please use an image file (JPG, PNG, or WebP).");
+        toast.error(photoUpload.invalidImageType);
         return;
       }
 
@@ -47,9 +37,7 @@ export function usePhotoTranscribe(
         try {
           imageDataUrl = await compressImageToDataUrl(file);
         } catch {
-          toast.error(
-            "Could not decode this image file. Please try a JPG or PNG photo."
-          );
+          toast.error(photoUpload.decodeError);
           return;
         }
 
@@ -75,27 +63,25 @@ export function usePhotoTranscribe(
         if (!res.ok) {
           toast.error(
             data?.error ||
-              `Photo upload failed (HTTP ${res.status}). Check server logs for details.`
+              formatMessage(photoUpload.uploadFailed, { status: res.status })
           );
           return;
         }
 
         if (!data || data.status !== "ok" || !data.text?.trim()) {
-          toast.warning(data?.confidenceNote || copy.unreadable);
+          toast.warning(data?.confidenceNote || unreadableCopy);
           return;
         }
 
         onTranscribed(data.text.trim());
-        toast.success(copy.success);
+        toast.success(successCopy);
       } catch {
-        toast.error(
-          "Could not reach /api/transcribe. Make sure the Next.js server is running and retry."
-        );
+        toast.error(photoUpload.networkError);
       } finally {
         setIsTranscribing(false);
       }
     },
-    [copy.success, copy.unreadable, mode, onTranscribed]
+    [mode, onTranscribed, photoUpload, successCopy, unreadableCopy]
   );
 
   return { isTranscribing, transcribeFile };

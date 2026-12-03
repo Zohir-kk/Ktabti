@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useObject } from "@ai-sdk/react";
 import { toast } from "sonner";
+import { formatMessage, useLocale } from "@/components/providers/LocaleContext";
 import {
   EssayEvaluationSchema,
   VALID_BRANCHES_BY_YEAR,
@@ -31,6 +32,8 @@ interface PersistedState {
 }
 
 export function useEssayCoach() {
+  const { messages } = useLocale();
+  const { coachToasts } = messages;
   const [studyYear, setStudyYearState] = useState<StudyYear>("3AS");
   const [studyBranch, setStudyBranchState] = useState<StudyBranch>("SCI_TECH");
   const [selectedPromptId, setSelectedPromptId] = useState<string>("");
@@ -67,7 +70,7 @@ export function useEssayCoach() {
     },
     onFinish: ({ object: finishedObj, error: finishError }) => {
       if (finishError) {
-        toast.error("Evaluation response was incomplete. Please try again.");
+        toast.error(coachToasts.incompleteEvaluation);
         return;
       }
       if (finishedObj) {
@@ -75,15 +78,13 @@ export function useEssayCoach() {
         if (finishedObj.sentenceUpgrades?.length > 0) {
           setEditorMode("review");
         }
-        toast.success("Evaluation ready! Review your upgrades.");
+        toast.success(coachToasts.evaluationReady);
       }
     },
     onError: (err) => {
-      const msg = err.message || "Could not evaluate your essay.";
+      const msg = err.message || coachToasts.evaluationErrorFallback;
       if (msg.includes("429") || msg.toLowerCase().includes("limit")) {
-        toast.error(
-          "Daily evaluation limit reached (10/day). Please try again tomorrow."
-        );
+        toast.error(coachToasts.dailyLimitReached);
       } else {
         toast.error(msg);
       }
@@ -249,7 +250,7 @@ export function useEssayCoach() {
   const evaluateDraft = useCallback(() => {
     const trimmedDraft = draftText.trim();
     if (trimmedDraft.length < 30) {
-      toast.error("Write at least a few sentences (30+ characters) first.");
+      toast.error(coachToasts.minCharsError);
       return;
     }
 
@@ -323,9 +324,7 @@ export function useEssayCoach() {
         chosenOption
       );
       if (!replaced) {
-        toast.error(
-          "Could not locate that exact phrase—it may have already been edited."
-        );
+        toast.error(coachToasts.phraseNotFound);
         return false;
       }
       setDraftText(updatedDraft);
@@ -336,10 +335,10 @@ export function useEssayCoach() {
         return next;
       });
       setActiveUpgradeIndex(null);
-      toast.success("Upgrade applied to your draft!");
+      toast.success(coachToasts.upgradeApplied);
       return true;
     },
-    [draftText]
+    [draftText, coachToasts]
   );
 
   const ignoreUpgrade = useCallback(
@@ -358,9 +357,9 @@ export function useEssayCoach() {
         );
       }
       setActiveUpgradeIndex((prev) => (prev === upgradeIndex ? null : prev));
-      toast.info("Suggestion ignored.");
+      toast.info(coachToasts.suggestionIgnored);
     },
-    []
+    [coachToasts]
   );
 
   const restoreUpgrade = useCallback(
@@ -392,23 +391,35 @@ export function useEssayCoach() {
       });
       setDraftEditedSinceEval(true);
       setEditorMode("edit");
-      toast.success(`Inserted "${cleanLinker}" into your draft`);
+      toast.success(
+        formatMessage(coachToasts.linkerInserted, { linker: cleanLinker })
+      );
     },
-    []
+    [coachToasts]
   );
 
   const loadSamplePractice = useCallback(() => {
-    const firstPrompt = availablePrompts[0] || WRITING_PROMPTS[0];
-    if (!firstPrompt) return;
+    const branchSamples = availablePrompts.filter((p) => Boolean(p.sampleDraft));
+    const pool =
+      branchSamples.length > 0
+        ? branchSamples
+        : WRITING_PROMPTS.filter((p) => Boolean(p.sampleDraft));
+    if (pool.length === 0) return;
+
+    const currentIdx = pool.findIndex((p) => p.id === selectedPromptId);
+    const nextPrompt =
+      currentIdx >= 0 ? pool[(currentIdx + 1) % pool.length] : pool[0];
+    if (!nextPrompt?.sampleDraft) return;
+
     setUseCustomPrompt(false);
-    setSelectedPromptId(firstPrompt.id);
-    setDraftText(firstPrompt.sampleDraft);
+    setSelectedPromptId(nextPrompt.id);
+    setDraftText(nextPrompt.sampleDraft);
     clearEvaluationState();
     setEditorMode("edit");
     toast.success(
-      "Sample topic & draft loaded! Tap Evaluate Essay to test grading."
+      formatMessage(coachToasts.sampleLoaded, { title: nextPrompt.title })
     );
-  }, [availablePrompts, clearEvaluationState]);
+  }, [availablePrompts, selectedPromptId, clearEvaluationState, coachToasts]);
 
   const normalizedScores = useMemo(() => {
     if (!object?.scores) return null;

@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { LogOut, Ticket, X } from "lucide-react";
 import { toast } from "sonner";
+import { useLocale } from "@/components/providers/LocaleContext";
 import { Button } from "@/components/ui/button";
 
 export interface ActiveTrialInfo {
@@ -19,6 +20,8 @@ interface TrialKeyModalProps {
 }
 
 export function TrialKeyModal({ trial, onTrialChanged }: TrialKeyModalProps) {
+  const { locale, messages } = useLocale();
+  const { trial: t } = messages;
   const dialogRef = useRef<HTMLDialogElement | null>(null);
   const [code, setCode] = useState("");
   const [email, setEmail] = useState("");
@@ -84,15 +87,15 @@ export function TrialKeyModal({ trial, onTrialChanged }: TrialKeyModalProps) {
       } | null;
 
       if (!res.ok || !data?.active || !data.trial) {
-        toast.error(data?.error || "Could not activate trial key.");
+        toast.error(data?.error || t.activateError);
         return;
       }
 
       onTrialChanged(data.trial);
       dialogRef.current?.close();
-      toast.success("Trial activated and linked to your email!");
+      toast.success(t.activateSuccess);
     } catch {
-      toast.error("Network error while activating trial.");
+      toast.error(t.networkError);
     } finally {
       setIsSubmitting(false);
     }
@@ -104,9 +107,9 @@ export function TrialKeyModal({ trial, onTrialChanged }: TrialKeyModalProps) {
       await fetch("/api/trial", { method: "DELETE" });
       onTrialChanged(null);
       dialogRef.current?.close();
-      toast.info("Trial deactivated on this browser.");
+      toast.info(t.deactivateSuccess);
     } catch {
-      toast.error("Could not deactivate trial.");
+      toast.error(t.deactivateError);
     } finally {
       setIsSubmitting(false);
     }
@@ -114,24 +117,24 @@ export function TrialKeyModal({ trial, onTrialChanged }: TrialKeyModalProps) {
 
   const remainingLabel = trial
     ? trial.maxEvaluations === null
-      ? "Unlimited"
+      ? t.unlimited
       : `${Math.max(0, trial.maxEvaluations - trial.usedEvaluations)}/${trial.maxEvaluations}`
     : null;
 
   return (
     <>
-      <div className="flex items-center gap-1.5">
+      <div className="flex shrink-0 items-center gap-1.5">
         <button
           type="button"
           onClick={() => dialogRef.current?.showModal()}
-          className={`inline-flex min-h-10 items-center gap-1.5 rounded-xl sm:rounded-lg border px-3 text-xs md:text-sm font-semibold transition-colors cursor-pointer ${
+          className={`inline-flex min-h-10 shrink-0 whitespace-nowrap items-center gap-1.5 rounded-xl sm:rounded-lg border px-2.5 sm:px-3 text-xs md:text-sm font-semibold transition-colors cursor-pointer ${
             trial
               ? "border-indigo-300 bg-indigo-50 text-indigo-900 dark:border-indigo-700/70 dark:bg-indigo-950/60 dark:text-indigo-200"
               : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
           }`}
         >
-          <Ticket className="h-4 w-4" aria-hidden="true" />
-          <span>{trial ? `Trial: ${remainingLabel}` : "Trial Key"}</span>
+          <Ticket className="h-4 w-4 shrink-0" aria-hidden="true" />
+          <span>{trial ? `${t.activePrefix}: ${remainingLabel}` : t.buttonLabel}</span>
         </button>
 
         {trial && (
@@ -139,12 +142,12 @@ export function TrialKeyModal({ trial, onTrialChanged }: TrialKeyModalProps) {
             type="button"
             disabled={isSubmitting}
             onClick={handleDeactivate}
-            title="Log off trial"
-            aria-label="Log off trial"
-            className="inline-flex min-h-10 items-center gap-1 rounded-xl sm:rounded-lg border border-slate-200 bg-white px-2.5 text-xs md:text-sm font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer disabled:opacity-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+            title={t.logOffTitle}
+            aria-label={t.logOffTitle}
+            className="inline-flex min-h-10 shrink-0 whitespace-nowrap items-center gap-1 rounded-xl sm:rounded-lg border border-slate-200 bg-white px-2.5 text-xs md:text-sm font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer disabled:opacity-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
           >
-            <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>Log off</span>
+            <LogOut className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            <span>{t.logOff}</span>
           </button>
         )}
       </div>
@@ -162,18 +165,16 @@ export function TrialKeyModal({ trial, onTrialChanged }: TrialKeyModalProps) {
                 id="trial-modal-title"
                 className="text-base font-bold text-[#0F172A] dark:text-slate-100"
               >
-                {trial ? "Active Student Trial" : "Activate Your Trial Key"}
+                {trial ? t.activeTitle : t.activateTitle}
               </h1>
               <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
-                {trial
-                  ? "Your trial key is linked to your email."
-                  : "Enter your trial key and email to unlock evaluations right away."}
+                {trial ? t.activeSubtitle : t.activateSubtitle}
               </p>
             </div>
             <button
               type="button"
               onClick={() => dialogRef.current?.close()}
-              aria-label="Close modal"
+              aria-label={t.closeModalAria}
               className="inline-flex min-h-10 min-w-10 items-center justify-center rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 hover:text-slate-900 cursor-pointer dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-100"
             >
               <X className="h-4 w-4" aria-hidden="true" />
@@ -184,27 +185,29 @@ export function TrialKeyModal({ trial, onTrialChanged }: TrialKeyModalProps) {
             <div className="mt-4 space-y-4">
               <div className="space-y-2 rounded-xl border border-slate-200 bg-slate-50 p-3.5 text-sm dark:border-slate-700 dark:bg-slate-800/70">
                 <p>
-                  <span className="font-semibold text-slate-500 dark:text-slate-400">Key: </span>
-                  <span className="font-bold text-[#0F172A] dark:text-slate-100">{trial.code}</span>
+                  <span className="font-semibold text-slate-500 dark:text-slate-400">{t.keyLabel}: </span>
+                  <span dir="ltr" className="font-bold text-[#0F172A] dark:text-slate-100">{trial.code}</span>
                 </p>
                 <p>
-                  <span className="font-semibold text-slate-500 dark:text-slate-400">Email: </span>
-                  <span className="font-semibold text-slate-800 dark:text-slate-200">
+                  <span className="font-semibold text-slate-500 dark:text-slate-400">{t.emailLabel}: </span>
+                  <span dir="ltr" className="font-semibold text-slate-800 dark:text-slate-200">
                     {trial.email}
                   </span>
                 </p>
                 <p>
                   <span className="font-semibold text-slate-500 dark:text-slate-400">
-                    Remaining:{" "}
+                    {t.remainingLabel}:{" "}
                   </span>
                   <span className="font-bold text-emerald-700 dark:text-emerald-400">
-                    {remainingLabel} evaluations
+                    {remainingLabel} {t.evaluationsUnit}
                   </span>
                 </p>
                 <p>
-                  <span className="font-semibold text-slate-500 dark:text-slate-400">Expires: </span>
+                  <span className="font-semibold text-slate-500 dark:text-slate-400">{t.expiresLabel}: </span>
                   <span className="text-slate-700 dark:text-slate-300">
-                    {new Date(trial.expiresAt).toLocaleDateString()}
+                    {new Date(trial.expiresAt).toLocaleDateString(
+                      locale === "ar" ? "ar-DZ" : undefined
+                    )}
                   </span>
                 </p>
               </div>
@@ -214,14 +217,14 @@ export function TrialKeyModal({ trial, onTrialChanged }: TrialKeyModalProps) {
                   variant="outline"
                   onClick={() => dialogRef.current?.close()}
                 >
-                  Close
+                  {t.close}
                 </Button>
                 <Button
                   variant="secondary"
                   disabled={isSubmitting}
                   onClick={handleDeactivate}
                 >
-                  Log off
+                  {t.logOff}
                 </Button>
               </div>
             </div>
@@ -232,12 +235,13 @@ export function TrialKeyModal({ trial, onTrialChanged }: TrialKeyModalProps) {
                   htmlFor="trial-code-input"
                   className="mb-1.5 block text-xs md:text-sm font-semibold text-slate-700 dark:text-slate-300"
                 >
-                  Trial Key
+                  {t.trialKeyInputLabel}
                 </label>
                 <input
                   id="trial-code-input"
                   name="code"
                   type="text"
+                  dir="ltr"
                   required
                   autoFocus
                   value={code}
@@ -252,12 +256,13 @@ export function TrialKeyModal({ trial, onTrialChanged }: TrialKeyModalProps) {
                   htmlFor="trial-email-input"
                   className="mb-1.5 block text-xs md:text-sm font-semibold text-slate-700 dark:text-slate-300"
                 >
-                  Your Email Address
+                  {t.emailInputLabel}
                 </label>
                 <input
                   id="trial-email-input"
                   name="email"
                   type="email"
+                  dir="ltr"
                   required
                   autoComplete="email"
                   value={email}
@@ -272,13 +277,13 @@ export function TrialKeyModal({ trial, onTrialChanged }: TrialKeyModalProps) {
                   variant="outline"
                   onClick={() => dialogRef.current?.close()}
                 >
-                  Cancel
+                  {t.cancel}
                 </Button>
                 <Button
                   type="submit"
                   disabled={isSubmitting || !code.trim() || !email.trim()}
                 >
-                  {isSubmitting ? "Activating..." : "Activate Trial"}
+                  {isSubmitting ? t.activating : t.activate}
                 </Button>
               </div>
             </form>

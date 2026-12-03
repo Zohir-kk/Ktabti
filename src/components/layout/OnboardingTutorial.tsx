@@ -12,57 +12,13 @@ import {
   Wand2,
   X,
 } from "lucide-react";
+import { useLocale } from "@/components/providers/LocaleContext";
 import { Button } from "@/components/ui/button";
 import { DarjaText } from "@/components/feedback/DarjaText";
 
 const TUTORIAL_STORAGE_KEY = "ktabti:tutorial:seen:v1";
 
-interface TutorialStep {
-  title: string;
-  badge: string;
-  english: string;
-  darja: string;
-  icon: typeof GraduationCap;
-}
-
-const TUTORIAL_STEPS: TutorialStep[] = [
-  {
-    title: "Pick Your Year & Stream",
-    badge: "Step 1 of 4",
-    english:
-      "Select your Lycée level (1AS, 2AS, or 3AS BAC) and stream at the top. Ktabti automatically adjusts the official /5 or /6 grading rubric and target word count for your exam.",
-    darja:
-      "خير العام تاعك (1AS، 2AS ولا 3AS الباك) والشعبة من الفوق، باش Ktabti يصححلك على حساب سلم التنقيط الرسمي (5/ ولا 6/).",
-    icon: GraduationCap,
-  },
-  {
-    title: "Exam Topic (Optional)",
-    badge: "Step 2 of 4",
-    english:
-      'Pick a curriculum prompt under "1. Exam Topic", paste or scan your exam paper, or skip this step completely to get general corrections based on your essay.',
-    darja:
-      'تقدر تخير موضوع، تلصق ولا تصور ورقة الاختبار، ولا تفوت هاد المرحلة وتكتب مقالتك مباشرة وKtabti يصححلك على حسب واش فهم من النص.',
-    icon: FileText,
-  },
-  {
-    title: "Type or Snap a Copybook Photo",
-    badge: "Step 3 of 4",
-    english:
-      'Write your draft directly in the editor, tap "Scan Photo" on mobile to photograph your handwritten copybook, or paste a screenshot with Ctrl+V on PC.',
-    darja:
-      'اكتب المقالة تاعك مباشرة، ولا صور الورقة تاع الكراس بالهاتف (Scan Photo) ولا دير Paste لصورة في البيسي.',
-    icon: Camera,
-  },
-  {
-    title: "Apply Upgrades & Raise Your Mark",
-    badge: "Step 4 of 4",
-    english:
-      'After grading, tap colored highlights to apply or ignore level-appropriate upgrades, insert helpful linkers, and tap "Re-evaluate Draft" to watch your score climb.',
-    darja:
-      'كي يخرجلك التصحيح، اضغط على الكلمات الملونة باش تشوف الشرح بالدارجة وتبدلهم بضغطة وحدة، ومن بعد عاود التصحيح وشوف النقطة تطلع!',
-    icon: Sparkles,
-  },
-];
+const STEP_ICONS = [GraduationCap, FileText, Camera, Sparkles] as const;
 
 interface OnboardingTutorialProps {
   showDarja: boolean;
@@ -73,6 +29,8 @@ export function OnboardingTutorial({
   showDarja,
   onTrySample,
 }: OnboardingTutorialProps) {
+  const { messages } = useLocale();
+  const { tutorial } = messages;
   const dialogRef = useRef<HTMLDialogElement | null>(null);
   const [stepIndex, setStepIndex] = useState(0);
 
@@ -157,10 +115,10 @@ export function OnboardingTutorial({
     };
   }, []);
 
-  const currentStep = TUTORIAL_STEPS[stepIndex];
-  const StepIcon = currentStep.icon;
+  const currentStep = tutorial.steps[stepIndex];
+  const StepIcon = STEP_ICONS[stepIndex] ?? GraduationCap;
   const isFirst = stepIndex === 0;
-  const isLast = stepIndex === TUTORIAL_STEPS.length - 1;
+  const isLast = stepIndex === tutorial.steps.length - 1;
 
   const handleTrySample = () => {
     closeTutorial();
@@ -172,8 +130,8 @@ export function OnboardingTutorial({
       <button
         type="button"
         onClick={openTutorial}
-        aria-label="Open quick tutorial"
-        title="How Ktabti works"
+        aria-label={tutorial.openAriaLabel}
+        title={tutorial.openTitle}
         className="inline-flex min-h-10 min-w-10 items-center justify-center rounded-xl sm:rounded-lg border border-slate-200 bg-white px-2.5 text-slate-600 transition-colors hover:bg-slate-50 hover:text-slate-900 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-slate-100 cursor-pointer"
       >
         <HelpCircle className="h-4 w-4" aria-hidden="true" />
@@ -193,7 +151,7 @@ export function OnboardingTutorial({
               </div>
               <div>
                 <p className="text-xs font-bold uppercase tracking-wide text-[#0A382C] dark:text-emerald-400">
-                  Quick Guide · {currentStep.badge}
+                  {tutorial.quickGuidePrefix} · {currentStep.badge}
                 </p>
                 <h1
                   id="tutorial-dialog-title"
@@ -207,7 +165,7 @@ export function OnboardingTutorial({
             <button
               type="button"
               onClick={closeTutorial}
-              aria-label="Close tutorial"
+              aria-label={tutorial.closeAriaLabel}
               className="inline-flex min-h-10 min-w-10 items-center justify-center rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 hover:text-slate-900 cursor-pointer dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-100"
             >
               <X className="h-4 w-4" aria-hidden="true" />
@@ -216,10 +174,10 @@ export function OnboardingTutorial({
 
           <div
             role="tablist"
-            aria-label="Tutorial steps"
+            aria-label={tutorial.stepsAriaLabel}
             className="mt-4 grid grid-cols-4 gap-2"
           >
-            {TUTORIAL_STEPS.map((s, idx) => {
+            {tutorial.steps.map((s, idx) => {
               const active = idx === stepIndex;
               const completed = idx < stepIndex;
               return (
@@ -265,7 +223,7 @@ export function OnboardingTutorial({
                   className="w-full sm:w-auto"
                   onClick={closeTutorial}
                 >
-                  Skip
+                  {tutorial.skip}
                 </Button>
               ) : (
                 <Button
@@ -273,8 +231,8 @@ export function OnboardingTutorial({
                   className="w-full sm:w-auto"
                   onClick={() => setStepIndex((i) => Math.max(0, i - 1))}
                 >
-                  <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-                  <span>Back</span>
+                  <ArrowLeft className="h-4 w-4 rtl:rotate-180" aria-hidden="true" />
+                  <span>{tutorial.back}</span>
                 </Button>
               )}
             </div>
@@ -289,7 +247,7 @@ export function OnboardingTutorial({
                       onClick={handleTrySample}
                     >
                       <Wand2 className="h-4 w-4" aria-hidden="true" />
-                      <span>Try a Sample Essay</span>
+                      <span>{tutorial.trySample}</span>
                     </Button>
                   )}
                   <Button
@@ -297,7 +255,7 @@ export function OnboardingTutorial({
                     className="w-full sm:w-auto"
                     onClick={closeTutorial}
                   >
-                    <span>Start Writing</span>
+                    <span>{tutorial.startWriting}</span>
                   </Button>
                 </>
               ) : (
@@ -305,11 +263,11 @@ export function OnboardingTutorial({
                   autoFocus
                   className="w-full sm:w-auto"
                   onClick={() =>
-                    setStepIndex((i) => Math.min(TUTORIAL_STEPS.length - 1, i + 1))
+                    setStepIndex((i) => Math.min(tutorial.steps.length - 1, i + 1))
                   }
                 >
-                  <span>Next</span>
-                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                  <span>{tutorial.next}</span>
+                  <ArrowRight className="h-4 w-4 rtl:rotate-180" aria-hidden="true" />
                 </Button>
               )}
             </div>

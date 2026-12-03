@@ -2,6 +2,7 @@
 
 import { Copy, PlusCircle, Sparkles } from "lucide-react";
 import { toast } from "sonner";
+import { formatMessage, useLocale } from "@/components/providers/LocaleContext";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
 interface LinkersBankProps {
@@ -10,6 +11,8 @@ interface LinkersBankProps {
 }
 
 export function LinkersBank({ linkers, onInsertLinker }: LinkersBankProps) {
+  const { messages } = useLocale();
+  const { linkersBank: lb } = messages;
   const validLinkers = (linkers || []).filter(
     (l): l is string => typeof l === "string" && l.trim().length > 0
   );
@@ -19,9 +22,9 @@ export function LinkersBank({ linkers, onInsertLinker }: LinkersBankProps) {
   const handleCopy = async (linker: string) => {
     try {
       await navigator.clipboard.writeText(linker);
-      toast.success(`Copied "${linker}"`);
+      toast.success(formatMessage(lb.copiedToast, { linker }));
     } catch {
-      toast.error("Could not copy to clipboard.");
+      toast.error(lb.copyErrorToast);
     }
   };
 
@@ -31,10 +34,10 @@ export function LinkersBank({ linkers, onInsertLinker }: LinkersBankProps) {
         <div className="flex flex-wrap items-center justify-between gap-2">
           <CardTitle className="flex items-center gap-2 text-sm md:text-base">
             <Sparkles className="h-4 w-4 text-[#0A382C] dark:text-emerald-400" aria-hidden="true" />
-            Helpful Linkers (Coherence Boost)
+            {lb.title}
           </CardTitle>
           <span className="text-xs md:text-sm text-slate-500 dark:text-slate-400">
-            Tap to insert or copy
+            {lb.subtitle}
           </span>
         </div>
       </CardHeader>
@@ -49,17 +52,17 @@ export function LinkersBank({ linkers, onInsertLinker }: LinkersBankProps) {
                 type="button"
                 onClick={() => onInsertLinker(linker)}
                 className="inline-flex min-h-10 items-center gap-1.5 px-3 py-1.5 hover:bg-indigo-100 cursor-pointer dark:hover:bg-indigo-900/60"
-                title={`Insert "${linker}" into draft`}
+                title={formatMessage(lb.insertTitle, { linker })}
               >
                 <PlusCircle className="h-3.5 w-3.5 text-indigo-700 dark:text-indigo-300" aria-hidden="true" />
-                <span>{linker}</span>
+                <span dir="ltr">{linker}</span>
               </button>
               <button
                 type="button"
                 onClick={() => handleCopy(linker)}
-                aria-label={`Copy linker ${linker}`}
-                className="inline-flex min-h-10 min-w-10 items-center justify-center border-l border-indigo-200 px-2.5 py-1.5 text-indigo-600 hover:bg-indigo-100 cursor-pointer dark:border-indigo-800/70 dark:text-indigo-300 dark:hover:bg-indigo-900/60"
-                title="Copy"
+                aria-label={formatMessage(lb.copyAria, { linker })}
+                className="inline-flex min-h-10 min-w-10 items-center justify-center border-s border-indigo-200 px-2.5 py-1.5 text-indigo-600 hover:bg-indigo-100 cursor-pointer dark:border-indigo-800/70 dark:text-indigo-300 dark:hover:bg-indigo-900/60"
+                title={lb.copyTitle}
               >
                 <Copy className="h-3.5 w-3.5" aria-hidden="true" />
               </button>

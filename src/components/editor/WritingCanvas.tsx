@@ -17,6 +17,7 @@ import {
   type StudyYear,
 } from "@/schemas/evaluation";
 import { countSentences, countWords, getClipboardImageFile } from "@/lib/utils";
+import { formatMessage, useLocale } from "@/components/providers/LocaleContext";
 import { usePhotoTranscribe } from "@/hooks/usePhotoTranscribe";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
@@ -31,6 +32,7 @@ interface WritingCanvasProps {
   editorMode: "edit" | "review";
   onModeChange: (mode: "edit" | "review") => void;
   sampleDraft?: string;
+  onLoadSample?: () => void;
   upgrades:
     | Array<{ originalPhrase?: string; issueType?: IssueType } | undefined>
     | undefined;
@@ -52,6 +54,7 @@ export function WritingCanvas({
   editorMode,
   onModeChange,
   sampleDraft,
+  onLoadSample,
   upgrades,
   resolvedIndices,
   activeUpgradeIndex,
@@ -62,6 +65,8 @@ export function WritingCanvas({
   onStop,
   onClearDraft,
 }: WritingCanvasProps) {
+  const { messages } = useLocale();
+  const { writingCanvas: wc } = messages;
   const handleTranscribed = useCallback(
     (text: string) => {
       onDraftChange(text);
@@ -110,7 +115,7 @@ export function WritingCanvas({
         <div className="flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
           <div
             role="group"
-            aria-label="Editor view mode"
+            aria-label={wc.viewModeAria}
             className="grid grid-cols-2 rounded-xl sm:rounded-lg border border-slate-200 bg-white p-1 sm:inline-flex sm:p-0.5 dark:border-slate-700 dark:bg-slate-900"
           >
             <button
@@ -124,7 +129,7 @@ export function WritingCanvas({
               }`}
             >
               <PenLine className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Write / Edit</span>
+              <span>{wc.writeEditTab}</span>
             </button>
             <button
               type="button"
@@ -138,23 +143,32 @@ export function WritingCanvas({
               }`}
             >
               <Eye className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Highlights</span>
+              <span>{wc.highlightsTab}</span>
             </button>
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            {sampleDraft && (
+            {(sampleDraft || onLoadSample) && (
               <Button
                 variant="outline"
                 size="sm"
                 disabled={isLoading || isTranscribing}
+                title={
+                  sampleDraft && draftText.trim() !== sampleDraft.trim()
+                    ? wc.loadSampleForTopicTitle
+                    : wc.loadSampleCycleTitle
+                }
                 onClick={() => {
-                  onDraftChange(sampleDraft);
-                  onModeChange("edit");
+                  if (sampleDraft && draftText.trim() !== sampleDraft.trim()) {
+                    onDraftChange(sampleDraft);
+                    onModeChange("edit");
+                  } else {
+                    onLoadSample?.();
+                  }
                 }}
               >
                 <Wand2 className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Sample Draft</span>
+                <span>{wc.loadSample}</span>
               </Button>
             )}
 
@@ -170,10 +184,10 @@ export function WritingCanvas({
                 size="sm"
                 disabled={isLoading || isTranscribing}
                 onClick={onClearDraft}
-                aria-label="Clear essay draft"
+                aria-label={wc.clearAria}
               >
                 <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Clear</span>
+                <span>{wc.clear}</span>
               </Button>
             )}
           </div>
@@ -188,7 +202,7 @@ export function WritingCanvas({
             className="mb-3 flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2.5 text-xs md:text-sm font-semibold text-[#0A382C] dark:border-emerald-800/70 dark:bg-emerald-950/60 dark:text-emerald-300"
           >
             <Loader2 className="h-4 w-4 shrink-0 animate-spin" aria-hidden="true" />
-            <span>Reading handwriting or text from your photo...</span>
+            <span>{wc.readingHandwriting}</span>
           </div>
         )}
 
@@ -199,22 +213,24 @@ export function WritingCanvas({
                 htmlFor="essay-draft-textarea"
                 className="block text-sm md:text-base font-bold text-[#0F172A] dark:text-slate-100"
               >
-                2. Write your essay or snap a photo of your copybook
+                {wc.editorLabel}
               </label>
               <span className="hidden lg:inline text-xs md:text-sm font-medium text-slate-500 dark:text-slate-400">
-                Tip: Paste screenshot with Ctrl+V
+                {wc.pasteTip}
               </span>
             </div>
             <textarea
               id="essay-draft-textarea"
               name="essayText"
+              dir="ltr"
+              lang="en"
               rows={10}
               maxLength={4000}
               disabled={isTranscribing}
               value={draftText}
               onChange={(e) => onDraftChange(e.target.value)}
-              placeholder="Start typing your Written Expression here, upload a photo of your page, or paste (Ctrl+V) an image..."
-              className="min-h-[210px] sm:min-h-[270px] md:min-h-[300px] xl:min-h-[340px] w-full resize-y rounded-xl border border-slate-200 bg-white p-3.5 sm:p-4 text-base leading-7 text-[#0F172A] placeholder:text-slate-400 disabled:bg-slate-50 disabled:opacity-70 dark:border-slate-700 dark:bg-slate-950/60 dark:text-slate-100 dark:placeholder:text-slate-500 dark:disabled:bg-slate-900"
+              placeholder={wc.placeholder}
+              className="min-h-[210px] sm:min-h-[270px] md:min-h-[300px] xl:min-h-[340px] w-full resize-y rounded-xl border border-slate-200 bg-white p-3.5 sm:p-4 text-left text-base leading-7 text-[#0F172A] placeholder:text-slate-400 disabled:bg-slate-50 disabled:opacity-70 dark:border-slate-700 dark:bg-slate-950/60 dark:text-slate-100 dark:placeholder:text-slate-500 dark:disabled:bg-slate-900"
             />
           </div>
         ) : (
@@ -230,12 +246,16 @@ export function WritingCanvas({
         <div className="mt-4 flex flex-col gap-3 border-t border-slate-100 pt-3.5 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between dark:border-slate-800">
           <div className="flex flex-wrap items-center gap-2.5 text-xs md:text-sm">
             <span className={wordBadgeStyle}>
-              {words} {words === 1 ? "word" : "words"} · Target {minTarget}–
-              {maxTarget}
+              {words} {words === 1 ? wc.wordSingular : wc.wordPlural} ·{" "}
+              {formatMessage(wc.targetRange, {
+                min: minTarget,
+                max: maxTarget,
+              })}
             </span>
             <span className="text-slate-400 dark:text-slate-600">·</span>
             <span className="text-slate-600 dark:text-slate-400">
-              {sentences} {sentences === 1 ? "sentence" : "sentences"}
+              {sentences}{" "}
+              {sentences === 1 ? wc.sentenceSingular : wc.sentencePlural}
             </span>
           </div>
 
@@ -243,7 +263,7 @@ export function WritingCanvas({
             {isLoading ? (
               <Button variant="secondary" size="lg" className="w-full sm:w-auto" onClick={onStop}>
                 <Square className="h-3.5 w-3.5 fill-current" aria-hidden="true" />
-                <span>Stop Grading</span>
+                <span>{wc.stopGrading}</span>
               </Button>
             ) : (
               <Button
@@ -254,7 +274,7 @@ export function WritingCanvas({
               >
                 <Sparkles className="h-4 w-4" aria-hidden="true" />
                 <span>
-                  {hasEvaluation ? "Re-evaluate Draft" : "Evaluate Essay"}
+                  {hasEvaluation ? wc.reevaluateDraft : wc.evaluateEssay}
                 </span>
               </Button>
             )}

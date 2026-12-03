@@ -1,8 +1,20 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
-import { FileEdit, FileText, ListChecks, Loader2, X } from "lucide-react";
-import type { WritingPrompt } from "@/data/prompts";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  ChevronDown,
+  FileEdit,
+  FileText,
+  LayoutList,
+  ListChecks,
+  Loader2,
+  X,
+} from "lucide-react";
+import {
+  LAYOUT_CHEAT_SHEET,
+  type WritingPrompt,
+} from "@/data/prompts";
+import { formatMessage, useLocale } from "@/components/providers/LocaleContext";
 import { getClipboardImageFile } from "@/lib/utils";
 import { usePhotoTranscribe } from "@/hooks/usePhotoTranscribe";
 import { PhotoUploadButton } from "@/components/editor/PhotoUploadButton";
@@ -33,8 +45,24 @@ export function PromptSelector({
   onCustomPromptChange,
   disabled = false,
 }: PromptSelectorProps) {
+  const { messages } = useLocale();
+  const { promptSelector: ps, layouts } = messages;
   const activePrompt = selectedPromptId
     ? prompts.find((p) => p.id === selectedPromptId)
+    : undefined;
+
+  const groupedPrompts = useMemo(() => {
+    const groups = new Map<string, WritingPrompt[]>();
+    for (const p of prompts) {
+      const list = groups.get(p.unit) ?? [];
+      list.push(p);
+      groups.set(p.unit, list);
+    }
+    return Array.from(groups.entries());
+  }, [prompts]);
+
+  const activeLayout = activePrompt
+    ? layouts[activePrompt.layoutType]
     : undefined;
 
   const dialogRef = useRef<HTMLDialogElement | null>(null);
@@ -136,9 +164,9 @@ export function PromptSelector({
               htmlFor="topic-select"
               className="text-sm md:text-base font-bold text-[#0F172A] dark:text-slate-100"
             >
-              1. Exam Topic{" "}
+              {ps.heading}{" "}
               <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
-                (Optional)
+                {ps.optional}
               </span>
             </label>
           </div>
@@ -151,17 +179,17 @@ export function PromptSelector({
                 disabled={disabled || isTranscribing}
                 onClick={() => onToggleCustomPrompt(false)}
               >
-                Use Curriculum Topic
+                {ps.useCurriculumTopic}
               </Button>
             )}
             <PhotoUploadButton
               disabled={disabled}
               isTranscribing={isTranscribing}
               onSelectFile={(file) => void transcribeFile(file)}
-              label="Scan Topic"
-              loadingLabel="Reading Topic..."
-              title="Snap or upload a photo of your Written Expression exam topic"
-              ariaLabel="Take or upload a photo of your exam topic"
+              label={ps.scanTopic}
+              loadingLabel={ps.readingTopic}
+              title={ps.scanTopicTitle}
+              ariaLabel={ps.scanTopicAria}
             />
             <Button
               variant="outline"
@@ -170,7 +198,7 @@ export function PromptSelector({
               onClick={openModal}
             >
               <FileEdit className="h-3.5 w-3.5" aria-hidden="true" />
-              {useCustomPrompt ? "Edit Custom Topic" : "Paste Own Topic"}
+              {useCustomPrompt ? ps.editCustomTopic : ps.pasteOwnTopic}
             </Button>
           </div>
         </div>
@@ -179,6 +207,7 @@ export function PromptSelector({
           <div className="mt-2 flex flex-col gap-2 sm:flex-row sm:items-center">
             <select
               id="topic-select"
+              name="topic"
               value={activePrompt?.id || ""}
               disabled={disabled || isTranscribing}
               onChange={(e) => onSelectPrompt(e.target.value)}
@@ -189,12 +218,16 @@ export function PromptSelector({
               }`}
             >
               <option value="">
-                Optional: pick an exam topic (or paste / scan your own)...
+                {formatMessage(ps.selectPlaceholder, { count: prompts.length })}
               </option>
-              {prompts.map((p) => (
-                <option key={p.id} value={p.id}>
-                  [{p.unit}] {p.title} ({p.genre})
-                </option>
+              {groupedPrompts.map(([unit, unitPrompts]) => (
+                <optgroup key={unit} label={unit} dir="ltr">
+                  {unitPrompts.map((p) => (
+                    <option key={p.id} value={p.id}>
+                      {p.title} ({p.genre})
+                    </option>
+                  ))}
+                </optgroup>
               ))}
             </select>
           </div>
@@ -207,32 +240,50 @@ export function PromptSelector({
             className="mt-2.5 flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs md:text-sm font-semibold text-[#0A382C] dark:border-emerald-800/70 dark:bg-emerald-950/60 dark:text-emerald-300"
           >
             <Loader2 className="h-4 w-4 shrink-0 animate-spin" aria-hidden="true" />
-            <span>Reading exam topic from your photo...</span>
+            <span>{ps.readingTopicStatus}</span>
           </div>
         )}
       </CardHeader>
 
-      {(useCustomPrompt || activePrompt) && (
-        <CardContent className="space-y-3">
-          {useCustomPrompt ? (
+      <CardContent className="space-y-3 pt-0">
+        {(useCustomPrompt || activePrompt) &&
+          (useCustomPrompt ? (
             <div className="rounded-xl border border-emerald-200 bg-emerald-50/40 p-3.5 dark:border-emerald-800/70 dark:bg-emerald-950/35">
               <div className="mb-1.5 flex items-center gap-2">
-                <Badge variant="emerald">Your Custom Topic</Badge>
+                <Badge variant="emerald">{ps.customTopicBadge}</Badge>
               </div>
-              <p className="whitespace-pre-line text-sm md:text-[15px] leading-relaxed text-slate-800 dark:text-slate-200">
+              <p
+                dir="auto"
+                className="whitespace-pre-line text-sm md:text-[15px] leading-relaxed text-slate-800 dark:text-slate-200"
+              >
                 {customPromptText}
               </p>
             </div>
           ) : activePrompt ? (
             <div className="space-y-2.5 rounded-xl border border-slate-200 bg-slate-50/70 p-3.5 dark:border-slate-800 dark:bg-slate-800/60">
               <div className="flex flex-wrap items-center gap-1.5">
-                <Badge variant="default">{activePrompt.unit}</Badge>
-                <Badge variant="outline">{activePrompt.genre}</Badge>
-                <Badge variant="secondary">Target: {activePrompt.targetWords}</Badge>
+                <Badge variant="default" dir="ltr">{activePrompt.unit}</Badge>
+                <Badge variant="outline" dir="ltr">{activePrompt.genre}</Badge>
+                <Badge variant="secondary">
+                  {ps.targetPrefix}: <span dir="ltr">{activePrompt.targetWords}</span>
+                </Badge>
               </div>
-              <p className="text-sm md:text-[15px] leading-relaxed text-slate-800 dark:text-slate-200">
+              <p
+                dir="ltr"
+                lang="en"
+                className="text-left text-sm md:text-[15px] leading-relaxed text-slate-800 dark:text-slate-200"
+              >
                 {activePrompt.promptText}
               </p>
+
+              {activeLayout && (
+                <div className="rounded-lg border border-emerald-200/80 bg-emerald-50/50 px-3 py-2 text-xs md:text-sm text-emerald-950 dark:border-emerald-800/60 dark:bg-emerald-950/40 dark:text-emerald-100">
+                  <span className="font-bold text-[#0A382C] dark:text-emerald-300">
+                    {ps.layoutTipPrefix} ({activeLayout.label}):{" "}
+                  </span>
+                  <span>{activeLayout.structure}</span>
+                </div>
+              )}
 
               {activePrompt.guidedNotes && activePrompt.guidedNotes.length > 0 && (
                 <div className="border-t border-slate-200 pt-2.5 dark:border-slate-700">
@@ -243,12 +294,14 @@ export function PromptSelector({
                     className="inline-flex min-h-9 items-center gap-1.5 text-xs md:text-sm font-semibold text-[#0A382C] hover:underline cursor-pointer dark:text-emerald-400"
                   >
                     <ListChecks className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>
-                      {showNotes ? "Hide" : "Show"} Guided Notes
-                    </span>
+                    <span>{showNotes ? ps.hideNotes : ps.showNotes}</span>
                   </button>
                   {showNotes && (
-                    <ul className="mt-2 list-disc space-y-1.5 pl-5 text-sm md:text-[15px] leading-relaxed text-slate-600 dark:text-slate-300">
+                    <ul
+                      dir="ltr"
+                      lang="en"
+                      className="mt-2 list-disc space-y-1.5 pl-5 text-left text-sm md:text-[15px] leading-relaxed text-slate-600 dark:text-slate-300"
+                    >
                       {activePrompt.guidedNotes.map((note, idx) => (
                         <li key={idx}>{note}</li>
                       ))}
@@ -257,9 +310,37 @@ export function PromptSelector({
                 </div>
               )}
             </div>
-          ) : null}
-        </CardContent>
-      )}
+          ) : null)}
+
+        <details className="group rounded-xl border border-slate-200/90 bg-slate-50/50 px-3.5 py-2 dark:border-slate-800 dark:bg-slate-900/50">
+          <summary className="flex min-h-9 list-none items-center justify-between gap-2 text-xs md:text-sm font-semibold text-slate-700 hover:text-[#0A382C] cursor-pointer dark:text-slate-300 dark:hover:text-emerald-300 [&::-webkit-details-marker]:hidden">
+            <span className="inline-flex items-center gap-1.5">
+              <LayoutList
+                className="h-3.5 w-3.5 text-[#0A382C] dark:text-emerald-400"
+                aria-hidden="true"
+              />
+              <span>{ps.cheatSheetHeading}</span>
+            </span>
+            <ChevronDown
+              className="h-4 w-4 shrink-0 text-slate-500 transition-transform group-open:rotate-180 dark:text-slate-400"
+              aria-hidden="true"
+            />
+          </summary>
+          <ul className="mt-2.5 space-y-2 border-t border-slate-200 pt-2.5 text-xs md:text-sm leading-relaxed text-slate-600 dark:border-slate-800 dark:text-slate-300">
+            {LAYOUT_CHEAT_SHEET.map((item) => {
+              const localized = layouts[item.type];
+              return (
+                <li key={item.type}>
+                  <span className="font-bold text-[#0F172A] dark:text-slate-100">
+                    {localized.label}:{" "}
+                  </span>
+                  <span>{localized.structure}</span>
+                </li>
+              );
+            })}
+          </ul>
+        </details>
+      </CardContent>
 
       {/* Native <dialog> modal without redundant role/aria-modal */}
       <dialog
@@ -275,16 +356,16 @@ export function PromptSelector({
                 id="custom-prompt-title"
                 className="text-base font-bold text-[#0F172A] dark:text-slate-100"
               >
-                Paste or Scan Your Exam Topic
+                {ps.modalTitle}
               </h1>
               <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
-                Type, paste (text or screenshot), or snap a photo of any Written Expression prompt.
+                {ps.modalSubtitle}
               </p>
             </div>
             <button
               type="button"
               onClick={closeModal}
-              aria-label="Close modal"
+              aria-label={ps.closeModalAria}
               className="inline-flex min-h-10 min-w-10 items-center justify-center rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 hover:text-slate-900 cursor-pointer dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-100"
             >
               <X className="h-4 w-4" aria-hidden="true" />
@@ -297,21 +378,22 @@ export function PromptSelector({
                 htmlFor="custom-prompt-textarea"
                 className="text-xs md:text-sm font-semibold text-slate-700 dark:text-slate-300"
               >
-                Topic Instructions
+                {ps.modalTextareaLabel}
               </label>
               <PhotoUploadButton
                 disabled={disabled}
                 isTranscribing={isTranscribing}
                 onSelectFile={(file) => void transcribeFile(file)}
-                label="Scan Topic Photo"
-                loadingLabel="Reading Topic..."
-                title="Snap, upload, or Ctrl+V paste an exam topic image"
-                ariaLabel="Take or upload a photo of your exam topic inside the editor"
+                label={ps.scanTopicInsideLabel}
+                loadingLabel={ps.readingTopic}
+                title={ps.scanTopicInsideTitle}
+                ariaLabel={ps.scanTopicInsideAria}
               />
             </div>
             <textarea
               id="custom-prompt-textarea"
               name="customPrompt"
+              dir="ltr"
               required
               minLength={10}
               maxLength={MAX_TOPIC_LENGTH}
@@ -321,20 +403,20 @@ export function PromptSelector({
               value={draftCustomPrompt}
               onChange={(e) => setDraftCustomPrompt(e.target.value)}
               onPaste={handleModalPaste}
-              placeholder="e.g. Write an article of about 80 to 120 words explaining the role of youth in fighting corruption... (or paste/scan a photo)"
+              placeholder={ps.modalPlaceholder}
               className="w-full rounded-xl border border-slate-300 bg-slate-50 p-3 text-base md:text-[15px] text-[#0F172A] focus:bg-white disabled:opacity-60 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:bg-slate-950"
             />
           </div>
 
           <div className="mt-4 flex justify-end gap-2">
             <Button variant="outline" onClick={closeModal}>
-              Cancel
+              {ps.cancel}
             </Button>
             <Button
               type="submit"
               disabled={isTranscribing || draftCustomPrompt.trim().length < 10}
             >
-              Use This Prompt
+              {ps.useThisPrompt}
             </Button>
           </div>
         </form>

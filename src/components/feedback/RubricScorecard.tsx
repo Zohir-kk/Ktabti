@@ -7,6 +7,7 @@ import {
   type StudyBranch,
 } from "@/schemas/evaluation";
 import { roundToQuarter } from "@/lib/utils";
+import { formatMessage, useLocale } from "@/components/providers/LocaleContext";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -41,7 +42,10 @@ export function RubricScorecard({
   appliedFixesCount = 0,
   onReevaluate,
 }: RubricScorecardProps) {
+  const { messages } = useLocale();
+  const { scorecard: sc, branches } = messages;
   const cfg = BRANCH_RUBRIC_CONFIG[studyBranch];
+  const branchLabel = branches[studyBranch].label;
   const totalDelta =
     scores && previousScores
       ? roundToQuarter(scores.total - previousScores.total)
@@ -50,25 +54,25 @@ export function RubricScorecard({
   const criteria = [
     {
       id: "relevance",
-      label: "Relevance & Format",
+      label: sc.criteria.relevance,
       value: scores?.relevance ?? 0,
       max: cfg.maxRelevance,
     },
     {
       id: "coherence",
-      label: "Coherence & Linkers",
+      label: sc.criteria.coherence,
       value: scores?.coherence ?? 0,
       max: cfg.maxCoherence,
     },
     {
       id: "language",
-      label: "Language & Grammar",
+      label: sc.criteria.language,
       value: scores?.language ?? 0,
       max: cfg.maxLanguage,
     },
     {
       id: "vocabulary",
-      label: "Vocabulary & Lexis",
+      label: sc.criteria.vocabulary,
       value: scores?.vocabulary ?? 0,
       max: cfg.maxVocabulary,
     },
@@ -80,7 +84,7 @@ export function RubricScorecard({
         <div className="flex flex-wrap items-center justify-between gap-2">
           <CardTitle className="flex items-center gap-2">
             <Award className="h-4 w-4 text-[#0A382C] dark:text-emerald-400" aria-hidden="true" />
-            <span>Official Rubric Scorecard</span>
+            <span>{sc.title}</span>
           </CardTitle>
 
           <div className="flex items-center gap-2">
@@ -91,11 +95,11 @@ export function RubricScorecard({
                 className="inline-flex items-center gap-1.5 text-xs md:text-sm font-semibold text-[#0A382C] dark:text-emerald-400"
               >
                 <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
-                <span>Grading...</span>
+                <span>{sc.grading}</span>
               </span>
             )}
             {isStale && (
-              <Badge variant="amber">Stream changed — Re-evaluate</Badge>
+              <Badge variant="amber">{sc.streamChangedBadge}</Badge>
             )}
           </div>
         </div>
@@ -105,13 +109,14 @@ export function RubricScorecard({
         <div className="flex flex-wrap items-baseline justify-between gap-2 rounded-xl border border-slate-200 bg-slate-50/80 px-4 py-3.5 dark:border-slate-800 dark:bg-slate-800/60">
           <div>
             <p className="text-xs md:text-sm font-semibold uppercase tracking-wide text-slate-600 dark:text-slate-400">
-              Your Estimated Score
+              {sc.estimatedScore}
             </p>
-            <p className="text-xs md:text-sm text-slate-500 dark:text-slate-400">{cfg.label}</p>
+            <p className="text-xs md:text-sm text-slate-500 dark:text-slate-400">{branchLabel}</p>
           </div>
           <div className="flex items-center gap-2.5">
             {totalDelta !== null && totalDelta !== 0 && (
               <span
+                dir="ltr"
                 className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs md:text-sm font-bold ${
                   totalDelta > 0
                     ? "bg-[#10B981]/15 text-[#065F46] dark:bg-emerald-950/70 dark:text-emerald-300"
@@ -122,7 +127,7 @@ export function RubricScorecard({
                 {totalDelta > 0 ? `+${totalDelta.toFixed(2)}` : totalDelta.toFixed(2)}
               </span>
             )}
-            <div className="text-right">
+            <div dir="ltr" className="text-right">
               <span className="text-2xl sm:text-3xl font-bold text-[#0F172A] dark:text-slate-100">
                 {scores ? scores.total.toFixed(2) : "—"}
               </span>
@@ -138,12 +143,16 @@ export function RubricScorecard({
           <div className="flex flex-col gap-2.5 rounded-xl border border-emerald-200 bg-emerald-50/80 px-3.5 py-3 text-sm md:text-[15px] sm:flex-row sm:flex-wrap sm:items-center sm:justify-between dark:border-emerald-800/70 dark:bg-emerald-950/50">
             <p className="font-semibold text-[#0A382C] dark:text-emerald-300">
               {appliedFixesCount > 0
-                ? `${appliedFixesCount} ${appliedFixesCount === 1 ? "upgrade" : "upgrades"} applied — update your score!`
-                : "You edited your draft — tap to update your score."}
+                ? appliedFixesCount === 1
+                  ? sc.appliedFixSingularPrompt
+                  : formatMessage(sc.appliedFixesPluralPrompt, {
+                      count: appliedFixesCount,
+                    })
+                : sc.editedDraftPrompt}
             </p>
             <Button size="sm" className="w-full sm:w-auto" onClick={onReevaluate}>
               <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Update Score</span>
+              <span>{sc.updateScore}</span>
             </Button>
           </div>
         )}
@@ -160,7 +169,7 @@ export function RubricScorecard({
                   >
                     {c.label}
                   </label>
-                  <span className="font-bold text-[#0F172A] dark:text-slate-100">
+                  <span dir="ltr" className="font-bold text-[#0F172A] dark:text-slate-100">
                     {scores ? c.value.toFixed(2) : "0.00"} / {c.max.toFixed(1)}
                   </span>
                 </div>
@@ -185,10 +194,12 @@ export function RubricScorecard({
                   className="mt-1 h-4 w-4 shrink-0 text-emerald-700 dark:text-emerald-400"
                   aria-hidden="true"
                 />
-                <p>
-                  <span className="font-bold">What works well: </span>
-                  {overallFeedback.strength}
-                </p>
+                <div className="min-w-0 flex-1 space-y-0.5">
+                  <p className="font-bold">{sc.strengthLabel}</p>
+                  <p dir="ltr" lang="en" className="text-left">
+                    {overallFeedback.strength}
+                  </p>
+                </div>
               </div>
             )}
 
@@ -198,10 +209,12 @@ export function RubricScorecard({
                   className="mt-1 h-4 w-4 shrink-0 text-amber-700 dark:text-amber-400"
                   aria-hidden="true"
                 />
-                <p>
-                  <span className="font-bold">Main thing to improve: </span>
-                  {overallFeedback.primaryFocus}
-                </p>
+                <div className="min-w-0 flex-1 space-y-0.5">
+                  <p className="font-bold">{sc.primaryFocusLabel}</p>
+                  <p dir="ltr" lang="en" className="text-left">
+                    {overallFeedback.primaryFocus}
+                  </p>
+                </div>
               </div>
             )}
 
@@ -212,7 +225,7 @@ export function RubricScorecard({
                   lang="ar"
                   className="mb-1 text-xs md:text-sm font-bold text-[#0A382C] dark:text-emerald-400"
                 >
-                  نصيحة الأستاذ (بالدارجة):
+                  {sc.darjaNoteLabel}
                 </p>
                 <DarjaText
                   text={overallFeedback.darjaCoachNote}

@@ -7,6 +7,7 @@ import {
   ISSUE_TYPE_STYLES,
   normalizeIssueType,
 } from "@/lib/utils";
+import { formatMessage, useLocale } from "@/components/providers/LocaleContext";
 import type { IssueType } from "@/schemas/evaluation";
 
 interface InteractiveTextProps {
@@ -26,6 +27,8 @@ export function InteractiveText({
   activeIndex,
   onSelectUpgrade,
 }: InteractiveTextProps) {
+  const { messages } = useLocale();
+  const { interactiveText: it } = messages;
   const spans = useMemo(() => {
     const cleanUpgrades = (upgrades || []).map((u) => ({
       originalPhrase: u?.originalPhrase,
@@ -59,7 +62,7 @@ export function InteractiveText({
     <div className="space-y-3">
       <div className="flex flex-wrap items-center gap-1.5 border-b border-slate-100 pb-2.5 text-xs md:text-sm font-semibold dark:border-slate-800">
         <span className="w-full sm:w-auto text-slate-600 dark:text-slate-400">
-          Tap highlighted text to view suggestions:
+          {it.legendPrefix}
         </span>
         {(Object.keys(ISSUE_TYPE_STYLES) as IssueType[]).map((key) => {
           const style = ISSUE_TYPE_STYLES[key];
@@ -73,19 +76,25 @@ export function InteractiveText({
                 style.border
               )}
             >
-              {style.label}
+              {it.issueLabels[key]}
             </span>
           );
         })}
       </div>
 
-      <div className="min-h-[210px] sm:min-h-[270px] md:min-h-[300px] xl:min-h-[340px] max-w-[68ch] whitespace-pre-wrap text-base leading-8 text-[#0F172A] dark:text-slate-100">
+      <div
+        dir="ltr"
+        lang="en"
+        className="min-h-[210px] sm:min-h-[270px] md:min-h-[300px] xl:min-h-[340px] max-w-[68ch] whitespace-pre-wrap text-left text-base leading-8 text-[#0F172A] dark:text-slate-100"
+      >
         {segments.map((seg, i) => {
           if (seg.kind === "text") {
             return <React.Fragment key={i}>{seg.content}</React.Fragment>;
           }
           const { span } = seg;
-          const style = ISSUE_TYPE_STYLES[normalizeIssueType(span.issueType)];
+          const issueType = normalizeIssueType(span.issueType);
+          const style = ISSUE_TYPE_STYLES[issueType];
+          const label = it.issueLabels[issueType];
           const isActive = activeIndex === span.index;
           return (
             <button
@@ -93,7 +102,10 @@ export function InteractiveText({
               type="button"
               data-inline-phrase="true"
               onClick={() => onSelectUpgrade(span.index)}
-              aria-label={`${style.label} suggestion: ${span.text}`}
+              aria-label={formatMessage(it.suggestionAria, {
+                label,
+                phrase: span.text,
+              })}
               className={cn(
                 "inline rounded-md border px-1.5 py-0.5 text-left font-medium transition-all cursor-pointer",
                 style.bg,

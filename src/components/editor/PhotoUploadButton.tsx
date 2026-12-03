@@ -2,6 +2,7 @@
 
 import { useRef } from "react";
 import { Camera, Loader2 } from "lucide-react";
+import { useLocale } from "@/components/providers/LocaleContext";
 import { Button } from "@/components/ui/button";
 
 interface PhotoUploadButtonProps {
@@ -18,11 +19,17 @@ export function PhotoUploadButton({
   disabled,
   isTranscribing,
   onSelectFile,
-  label = "Scan Photo",
-  loadingLabel = "Reading Image...",
-  title = "Snap, upload, or paste (Ctrl+V) a photo of your essay",
-  ariaLabel = "Upload photo of handwritten essay",
+  label,
+  loadingLabel,
+  title,
+  ariaLabel,
 }: PhotoUploadButtonProps) {
+  const { messages } = useLocale();
+  const { photoUpload } = messages;
+  const resolvedLabel = label ?? photoUpload.defaultLabel;
+  const resolvedLoadingLabel = loadingLabel ?? photoUpload.defaultLoadingLabel;
+  const resolvedTitle = title ?? photoUpload.defaultTitle;
+  const resolvedAriaLabel = ariaLabel ?? photoUpload.defaultAriaLabel;
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -41,24 +48,24 @@ export function PhotoUploadButton({
         capture="environment"
         onChange={handleFileChange}
         className="sr-only"
-        aria-label={ariaLabel}
+        aria-label={resolvedAriaLabel}
       />
       <Button
         variant="outline"
         size="sm"
         disabled={disabled || isTranscribing}
         onClick={() => fileInputRef.current?.click()}
-        title={title}
+        title={resolvedTitle}
       >
         {isTranscribing ? (
           <>
             <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
-            <span>{loadingLabel}</span>
+            <span>{resolvedLoadingLabel}</span>
           </>
         ) : (
           <>
             <Camera className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>{label}</span>
+            <span>{resolvedLabel}</span>
           </>
         )}
       </Button>

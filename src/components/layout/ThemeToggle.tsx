@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import { Moon, Sun } from "lucide-react";
+import { useOptionalLocale } from "@/components/providers/LocaleContext";
 import {
   COLOR_SCHEME_EVENT,
   COLOR_SCHEME_STORAGE_KEY,
@@ -11,6 +12,12 @@ import {
 } from "@/lib/theme";
 
 export function ThemeToggle() {
+  const localeCtx = useOptionalLocale();
+  const theme = localeCtx?.messages.theme ?? {
+    toggleTitle: "Toggle light/dark theme",
+    switchToDark: "Switch to dark theme",
+    switchToLight: "Switch to light theme",
+  };
   useEffect(() => {
     syncColorSchemeMeta(getStoredColorScheme());
 
@@ -39,13 +46,13 @@ export function ThemeToggle() {
     <button
       type="button"
       onClick={() => toggleColorScheme()}
-      title="Toggle light/dark theme"
+      title={theme.toggleTitle}
       className="inline-flex min-h-10 min-w-10 items-center justify-center rounded-lg border border-slate-200 bg-white px-2.5 text-slate-600 transition-colors hover:bg-slate-50 hover:text-slate-900 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-slate-100 cursor-pointer"
     >
       <Moon className="h-4 w-4 dark:hidden" aria-hidden="true" />
-      <span className="sr-only dark:hidden">Switch to dark theme</span>
+      <span className="sr-only dark:hidden">{theme.switchToDark}</span>
       <Sun className="hidden h-4 w-4 dark:block" aria-hidden="true" />
-      <span className="sr-only hidden dark:inline">Switch to light theme</span>
+      <span className="sr-only hidden dark:inline">{theme.switchToLight}</span>
     </button>
   );
 }
