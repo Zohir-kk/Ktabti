@@ -1,4 +1,5 @@
 import nodemailer from "nodemailer";
+import type { UserFeedbackItem } from "@/lib/feedback";
 
 function getSmtpConfig() {
   const user = process.env.SMTP_USER?.trim();
@@ -119,4 +120,61 @@ export async function sendAdminActivationAlert(params: {
       </div>
     `,
   });
+}
+
+function escapeHtml(text: string): string {
+  return text
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+export async function sendUserFeedbackAlert(
+  item: UserFeedbackItem
+): Promise<{ sentVia: "smtp" | "console" }> {
+  const { user, pass, host, port } = getSmtpConfig();
+  const notifyTo =
+    process.env.ADMIN_NOTIFY_EMAIL?.trim() || process.env.SMTP_USER?.trim();
+
+  const ratingLabel = item.rating ? `${item.rating}/5 ★` : "No rating";
+  const contextLabel = [
+    item.studyYear,
+    item.studyBranch,
+    item.locale ? item.locale.toUpperCase() : null,
+  ]
+    .filter(Boolean)
+    .join(" · ");
+
+  if (!user || !pass || !notifyTo) {
+    console.info(
+      `\n[Ktabti User Feedback] [${item.category}] (${ratingLabel}) ${contextLabel ? `[${contextLabel}]` : ""}\nFrom: ${item.name || "Anonymous"} (${item.contact || "no contact"})\nMessage: ${item.message}\n`
+    );
+    return { sentVia: "console" };
+  }
+
+  const transporter = createSmtpTransport(host, port, user, pass);
+
+  await transporter.sendMail({
+    from: `"Ktabti Feedback" <${user}>`,
+    to: notifyTo,
+    replyTo:
+      item.contact && item.contact.includes("@") ? item.contact : undefined,
+    subject: `[Ktabti Feedback · ${item.category.toUpperCase()}] ${ratingLabel}${item.name ? ` — ${item.name}` : ""}`,
+    text: `New student/user feedback on Ktabti\n\nCategory: ${item.category}\nRating: ${ratingLabel}\nContext: ${contextLabel || "-"}\nName: ${item.name || "Anonymous"}\nContact: ${item.contact || "-"}\nTime: ${new Date(item.createdAt).toLocaleString()}\n\nMessage:\n${item.message}`,
+    html: `
+      <div style="font-family: Arial, sans-serif; max-width: 520px; margin: 0 auto; padding: 20px; border: 1px solid #e2e8f0; border-radius: 12px;">
+        <h3 style="color: #0A382C; margin-top: 0;">New Student / User Feedback</h3>
+        <p style="font-size: 13px; color: #475569; margin: 6px 0;">
+          <strong>Category:</strong> ${escapeHtml(item.category)} &nbsp;|&nbsp;
+          <strong>Rating:</strong> ${escapeHtml(ratingLabel)}
+          ${contextLabel ? `<br/><strong>Student Profile:</strong> ${escapeHtml(contextLabel)}` : ""}
+          <br/><strong>From:</strong> ${escapeHtml(item.name || "Anonymous")} (${escapeHtml(item.contact || "No contact")})
+        </p>
+        <div style="margin-top: 14px; padding: 14px; background: #f8fafc; border-radius: 8px; border: 1px solid #e2e8f0; color: #0f172a; font-size: 14px; white-space: pre-wrap;">${escapeHtml(item.message)}</div>
+      </div>
+    `,
+  });
+
+  return { sentVia: "smtp" };
 }

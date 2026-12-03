@@ -15,12 +15,14 @@ import {
   Link2,
   Lock,
   MessageSquareShare,
+  MessageSquareText,
   Pencil,
   Plus,
   RefreshCw,
   Search,
   ShieldCheck,
   Sparkles,
+  Star,
   Ticket,
   Trash2,
   Users,
@@ -28,6 +30,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import type { AnalyticsSummary } from "@/lib/analytics";
+import type { FeedbackCategory, UserFeedbackItem } from "@/lib/feedback";
 import type { AdminNotification, TrialSummary } from "@/lib/trials";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -45,6 +48,12 @@ export default function AdminDashboardPage() {
   const [trials, setTrials] = useState<TrialSummary[]>([]);
   const [notifications, setNotifications] = useState<AdminNotification[]>([]);
   const [unreadCount, setUnreadCount] = useState(0);
+  const [feedbackItems, setFeedbackItems] = useState<UserFeedbackItem[]>([]);
+  const [feedbackUnreadCount, setFeedbackUnreadCount] = useState(0);
+  const [feedbackConfigured, setFeedbackConfigured] = useState(true);
+  const [feedbackFilter, setFeedbackFilter] = useState<
+    "all" | "unread" | FeedbackCategory
+  >("all");
   const [analytics, setAnalytics] = useState<AnalyticsSummary | null>(null);
   const [isLoadingTrials, setIsLoadingTrials] = useState(false);
   const [isCreating, setIsCreating] = useState(false);
@@ -78,10 +87,11 @@ export default function AdminDashboardPage() {
   const fetchTrials = useCallback(async () => {
     setIsLoadingTrials(true);
     try {
-      const [trialsRes, notifRes, analyticsRes] = await Promise.all([
+      const [trialsRes, notifRes, analyticsRes, feedbackRes] = await Promise.all([
         fetch("/api/admin/trials"),
         fetch("/api/admin/notifications"),
         fetch("/api/admin/analytics"),
+        fetch("/api/admin/feedback"),
       ]);
       if (trialsRes.ok) {
         const data = (await trialsRes.json()) as { trials?: TrialSummary[] };
@@ -98,6 +108,16 @@ export default function AdminDashboardPage() {
       if (analyticsRes.ok) {
         const aData = (await analyticsRes.json()) as AnalyticsSummary;
         setAnalytics(aData);
+      }
+      if (feedbackRes.ok) {
+        const fData = (await feedbackRes.json()) as {
+          items?: UserFeedbackItem[];
+          unreadCount?: number;
+          configured?: boolean;
+        };
+        setFeedbackItems(fData.items || []);
+        setFeedbackUnreadCount(fData.unreadCount || 0);
+        setFeedbackConfigured(fData.configured ?? true);
       }
     } catch {
       toast.error("Could not load admin dashboard data.");
@@ -119,6 +139,39 @@ export default function AdminDashboardPage() {
     if (res.ok) {
       setNotifications([]);
       setUnreadCount(0);
+    }
+  };
+
+  const handleMarkFeedbackRead = async () => {
+    const res = await fetch("/api/admin/feedback", { method: "PATCH" });
+    if (res.ok) {
+      setFeedbackItems((prev) => prev.map((item) => ({ ...item, read: true })));
+      setFeedbackUnreadCount(0);
+      toast.success("Marked all feedback as read.");
+    }
+  };
+
+  const handleDeleteFeedback = async (id: string) => {
+    const res = await fetch(
+      `/api/admin/feedback?id=${encodeURIComponent(id)}`,
+      { method: "DELETE" }
+    );
+    if (res.ok) {
+      setFeedbackItems((prev) => {
+        const next = prev.filter((item) => item.id !== id);
+        setFeedbackUnreadCount(next.filter((item) => !item.read).length);
+        return next;
+      });
+      toast.info("Feedback deleted.");
+    }
+  };
+
+  const handleClearFeedback = async () => {
+    const res = await fetch("/api/admin/feedback", { method: "DELETE" });
+    if (res.ok) {
+      setFeedbackItems([]);
+      setFeedbackUnreadCount(0);
+      toast.info("Cleared all student feedback.");
     }
   };
 
@@ -171,6 +224,8 @@ export default function AdminDashboardPage() {
     await fetch("/api/admin", { method: "DELETE" });
     setIsUnlimited(false);
     setTrials([]);
+    setFeedbackItems([]);
+    setFeedbackUnreadCount(0);
     setAnalytics(null);
     setLastCreatedBatch([]);
     toast.info("Signed out of admin mode.");
@@ -570,6 +625,197 @@ export default function AdminDashboardPage() {
                 </CardContent>
               </Card>
             )}
+
+            {/* Student & User Feedback Inbox */}
+            <Card
+              className={
+                feedbackUnreadCount > 0
+                  ? "border-emerald-300 bg-emerald-50/35 dark:border-emerald-800/80 dark:bg-emerald-950/25"
+                  : "border-slate-200 dark:border-slate-800"
+              }
+            >
+              <CardHeader className="pb-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <CardTitle className="flex items-center gap-2 text-sm">
+                    <MessageSquareText
+                      className="h-4 w-4 text-[#0A382C] dark:text-emerald-400"
+                      aria-hidden="true"
+                    />
+                    <span>Student &amp; User Feedback ({feedbackItems.length})</span>
+                    {feedbackUnreadCount > 0 && (
+                      <Badge variant="default">{feedbackUnreadCount} new</Badge>
+                    )}
+                  </CardTitle>
+                  <div className="flex flex-wrap items-center gap-2">
+                    {feedbackUnreadCount > 0 && (
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => void handleMarkFeedbackRead()}
+                      >
+                        Mark all read
+                      </Button>
+                    )}
+                    {feedbackItems.length > 0 && (
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => void handleClearFeedback()}
+                      >
+                        Clear all
+                      </Button>
+                    )}
+                  </div>
+                </div>
+
+                {feedbackItems.length > 0 && (
+                  <div className="mt-2 flex flex-wrap gap-1.5">
+                    {(
+                      [
+                        { id: "all", label: "All" },
+                        { id: "unread", label: "Unread" },
+                        { id: "suggestion", label: "Suggestions" },
+                        { id: "bug", label: "Bugs" },
+                        { id: "praise", label: "Praise" },
+                        { id: "other", label: "Other" },
+                      ] as const
+                    ).map((tab) => {
+                      const active = feedbackFilter === tab.id;
+                      return (
+                        <button
+                          key={tab.id}
+                          type="button"
+                          onClick={() => setFeedbackFilter(tab.id)}
+                          className={`rounded-full border px-2.5 py-1 text-xs font-semibold transition-colors cursor-pointer ${
+                            active
+                              ? "border-[#0A382C] bg-[#0A382C] text-white dark:border-emerald-500 dark:bg-emerald-600"
+                              : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800"
+                          }`}
+                        >
+                          {tab.label}
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+              </CardHeader>
+
+              <CardContent className="pt-0">
+                {!feedbackConfigured ? (
+                  <p className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900 dark:border-amber-800/70 dark:bg-amber-950/40 dark:text-amber-200">
+                    Upstash Redis is not configured in production, so student feedback is only delivered by email when SMTP is set.
+                  </p>
+                ) : feedbackItems.length === 0 ? (
+                  <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400">
+                    No student or user feedback yet. Submissions from the Feedback button on / and /ar will appear here (and trigger an email alert if SMTP is configured).
+                  </p>
+                ) : (
+                  <div className="max-h-96 space-y-2.5 overflow-y-auto pr-1">
+                    {feedbackItems
+                      .filter((item) => {
+                        if (feedbackFilter === "all") return true;
+                        if (feedbackFilter === "unread") return !item.read;
+                        return item.category === feedbackFilter;
+                      })
+                      .map((item) => {
+                        const catVariant =
+                          item.category === "bug"
+                            ? "rose"
+                            : item.category === "praise"
+                              ? "emerald"
+                              : item.category === "suggestion"
+                                ? "indigo"
+                                : "secondary";
+                        return (
+                          <div
+                            key={item.id}
+                            className={`rounded-xl border p-3.5 text-sm ${
+                              item.read
+                                ? "border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900"
+                                : "border-emerald-200 bg-white shadow-2xs dark:border-emerald-800/70 dark:bg-slate-900"
+                            }`}
+                          >
+                            <div className="flex flex-wrap items-start justify-between gap-2">
+                              <div className="flex flex-wrap items-center gap-1.5">
+                                {!item.read && (
+                                  <span
+                                    className="h-2 w-2 rounded-full bg-emerald-500"
+                                    aria-label="Unread"
+                                  />
+                                )}
+                                <Badge variant={catVariant}>{item.category}</Badge>
+                                {typeof item.rating === "number" && (
+                                  <span className="inline-flex items-center gap-0.5 rounded-full border border-amber-200 bg-amber-50 px-2 py-0.5 text-xs font-bold text-amber-700 dark:border-amber-800/70 dark:bg-amber-950/60 dark:text-amber-300">
+                                    <Star className="h-3 w-3 fill-current" aria-hidden="true" />
+                                    {item.rating}/5
+                                  </span>
+                                )}
+                                {item.studyYear && (
+                                  <Badge variant="outline">{item.studyYear}</Badge>
+                                )}
+                                {item.studyBranch && (
+                                  <Badge variant="outline">{item.studyBranch}</Badge>
+                                )}
+                                {item.locale && (
+                                  <Badge variant="secondary">
+                                    {item.locale.toUpperCase()}
+                                  </Badge>
+                                )}
+                              </div>
+
+                              <div className="flex items-center gap-2">
+                                <span className="text-[11px] text-slate-500 dark:text-slate-400">
+                                  {new Date(item.createdAt).toLocaleString()}
+                                </span>
+                                <button
+                                  type="button"
+                                  onClick={() => void handleDeleteFeedback(item.id)}
+                                  aria-label="Delete feedback item"
+                                  title="Delete feedback"
+                                  className="inline-flex h-7 w-7 items-center justify-center rounded-md text-slate-400 hover:bg-rose-50 hover:text-rose-600 cursor-pointer dark:hover:bg-rose-950/50 dark:hover:text-rose-400"
+                                >
+                                  <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                                </button>
+                              </div>
+                            </div>
+
+                            <p
+                              dir="auto"
+                              className="mt-2 whitespace-pre-wrap text-sm leading-relaxed text-[#0F172A] dark:text-slate-100"
+                            >
+                              {item.message}
+                            </p>
+
+                            {(item.name || item.contact) && (
+                              <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">
+                                From:{" "}
+                                <span className="font-semibold text-slate-700 dark:text-slate-300">
+                                  {item.name || "Anonymous"}
+                                </span>
+                                {item.contact && (
+                                  <>
+                                    {" · "}
+                                    {item.contact.includes("@") ? (
+                                      <a
+                                        href={`mailto:${item.contact}`}
+                                        className="font-medium text-[#0A382C] hover:underline dark:text-emerald-400"
+                                      >
+                                        {item.contact}
+                                      </a>
+                                    ) : (
+                                      <span>{item.contact}</span>
+                                    )}
+                                  </>
+                                )}
+                              </p>
+                            )}
+                          </div>
+                        );
+                      })}
+                  </div>
+                )}
+              </CardContent>
+            </Card>
 
             {/* User & Usage Analytics */}
             <section aria-label="User and usage analytics" className="space-y-3">

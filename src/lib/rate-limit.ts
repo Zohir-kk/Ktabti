@@ -11,6 +11,7 @@ let transcribeLimiter: Ratelimit | null = null;
 let trialTranscribeLimiter: Ratelimit | null = null;
 let otpLimiter: Ratelimit | null = null;
 let adminLimiter: Ratelimit | null = null;
+let feedbackLimiter: Ratelimit | null = null;
 let warnedMissingRedis = false;
 
 function getLimiters() {
@@ -66,12 +67,21 @@ function getLimiters() {
       analytics: true,
     });
   }
+  if (!feedbackLimiter) {
+    feedbackLimiter = new Ratelimit({
+      redis: redisInstance,
+      limiter: Ratelimit.slidingWindow(5, "1 h"),
+      prefix: "ktabti:feedback",
+      analytics: true,
+    });
+  }
   return {
     evaluateLimiter,
     transcribeLimiter,
     trialTranscribeLimiter,
     otpLimiter,
     adminLimiter,
+    feedbackLimiter,
   };
 }
 
@@ -139,7 +149,8 @@ export type RateLimitKind =
   | "transcribe"
   | "trial_transcribe"
   | "otp"
-  | "admin";
+  | "admin"
+  | "feedback";
 
 export async function checkRateLimit(
   kind: RateLimitKind,
@@ -158,7 +169,11 @@ export async function checkRateLimit(
   const limiters = getLimiters();
   if (!limiters) {
     const fallbackLimit =
-      kind === "admin" ? 5 : kind === "trial_transcribe" ? 30 : 10;
+      kind === "admin" || kind === "feedback"
+        ? 5
+        : kind === "trial_transcribe"
+          ? 30
+          : 10;
     return {
       success: true,
       limit: fallbackLimit,
@@ -173,6 +188,7 @@ export async function checkRateLimit(
     trial_transcribe: limiters.trialTranscribeLimiter,
     otp: limiters.otpLimiter,
     admin: limiters.adminLimiter,
+    feedback: limiters.feedbackLimiter,
   };
   const result = await limiterMap[kind].limit(identifier);
   return {
