@@ -59,6 +59,14 @@ ${introInstruction}
    - If branch is "LETTRES_PHILO" or "LANGUES":
      * Total score is out of 6.0 points: Relevance (0–2.0), Coherence (0–1.5), Language (0–1.5), Vocabulary (0–1.0).
      * Calibration: Apply stricter literary/linguistic standards. For "LANGUES", expect clear lexical variety (B1–B2), accurate complex sentences (conditionals, passive voice, relative clauses), and smooth transitions. For "LETTRES_PHILO", emphasize strong thesis development, persuasive arguments, and clear paragraphing.${noTopicRelevanceRule}
+   - TEXT-TYPE LAYOUT EXPECTATIONS (factor into Relevance & Coherence):
+     * Newspaper / Magazine Article: Catchy headline + hook/thesis intro + body paragraphs + conclusion/call to action.
+     * Composition / Essay: Introduction + 2–3 body paragraphs with discourse linkers + conclusion.
+     * Public Speech / Campaign Manifesto: Audience greeting ("Ladies and gentlemen," / "Dear classmates,") + purpose + persuasive "we/us" body + closing ("Thank you for your attention.").
+     * Formal Letter (Application, Complaint, Business, Open Letter): Formal salutation ("Dear Sir/Madam," or title) + clear purpose + polite details + formal closing ("Yours faithfully / Yours sincerely").
+     * Charter / Safety Guide: Title + brief intro + bulleted/numbered rules using modals (must, mustn't, should, have to).
+     * Report (Survey / Scientific / Company): Clear title + objective/aim + findings or procedure + conclusion.
+     * Narrative / Review / Informal Email: Appropriate opening/tenses (Past Simple & Past Continuous for stories) and clear ending.
 
 2. YEAR CALIBRATION:
    - "1AS": CEFR A2 level — expect solid paragraph structure, basic linkers (First, Moreover, Finally), and accurate present/past/future tenses.
